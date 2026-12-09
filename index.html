@@ -1,0 +1,5164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<title>KEL'S BAGEL BLITZ! — Bagels &amp; Orbital Lasers</title>
+<meta name="description" content="Help Kel schmear bumbling villains with giant everything bagels, call down the Orbital Space Laser, and survive Morty's flying dinosaurs!" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="KEL'S BAGEL BLITZ! — Bagels &amp; Orbital Lasers" />
+<meta property="og:description" content="A Saturday-morning cartoon platformer! Hurl giant everything bagels, blast the Orbital Space Laser, and defeat Morty's dinosaur chaos!" />
+<meta name="twitter:card" content="summary" />
+<meta name="twitter:title" content="KEL'S BAGEL BLITZ!" />
+<meta name="twitter:description" content="Help Kel schmear villains with giant bagels, fire the Orbital Space Laser, and survive Morty's flying green dinosaurs!" />
+<style>
+  * {
+    box-sizing: border-box;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    touch-action: none;
+    overscroll-behavior: none;
+    background: radial-gradient(circle at 50% 30%, #2a3b8f 0%, #141a42 100%);
+    font-family: "Trebuchet MS", "Comic Sans MS", "Arial Black", sans-serif;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  #game-shell {
+    position: relative;
+    width: min(96vw, 1120px, calc(92vh * 16 / 9));
+    aspect-ratio: 16 / 9;
+    max-height: 92vh;
+    border: 6px solid #111;
+    border-radius: 18px;
+    box-shadow: 0 14px 0 #111, 0 24px 50px rgba(0, 0, 0, 0.65);
+    overflow: hidden;
+    touch-action: none;
+    background: #5bc8ff;
+  }
+  canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    cursor: default;
+  }
+
+  /* Top-right quick buttons */
+  #hud-controls {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    display: flex;
+    gap: 6px;
+    z-index: 15;
+  }
+  #hud-controls .cartoon-btn {
+    font-size: 12px;
+    padding: 5px 10px;
+    border-width: 3px;
+    border-radius: 10px;
+    box-shadow: 0 3px 0 #111;
+  }
+  .cartoon-btn {
+    font-family: "Arial Black", "Trebuchet MS", sans-serif;
+    font-weight: 900;
+    font-size: 14px;
+    letter-spacing: 0.5px;
+    color: #111;
+    background: #ffe135;
+    border: 4px solid #111;
+    border-radius: 12px;
+    padding: 6px 14px;
+    cursor: pointer;
+    box-shadow: 0 4px 0 #111;
+    transition: transform 0.08s ease, box-shadow 0.08s ease, background 0.1s ease;
+    text-transform: uppercase;
+  }
+  .cartoon-btn:active {
+    transform: translateY(3px);
+    box-shadow: 0 1px 0 #111;
+  }
+  .cartoon-btn.red {
+    background: #ff4757;
+    color: #fff;
+    text-shadow: 2px 2px 0 #111;
+  }
+  .cartoon-btn.cyan {
+    background: #2ef2ff;
+    color: #111;
+  }
+  .cartoon-btn.big {
+    font-size: 22px;
+    padding: 12px 32px;
+    border-width: 5px;
+    border-radius: 16px;
+    box-shadow: 0 7px 0 #111;
+  }
+  .cartoon-btn.big:active {
+    transform: translateY(4px) scale(0.98);
+    box-shadow: 0 2px 0 #111;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .cartoon-btn:hover {
+      background: #fff066;
+      transform: translateY(-2px);
+      box-shadow: 0 6px 0 #111;
+    }
+    .cartoon-btn.red:hover {
+      background: #ff6b81;
+    }
+    .cartoon-btn.cyan:hover {
+      background: #7bf8ff;
+    }
+    .cartoon-btn.big:hover {
+      transform: translateY(-3px) scale(1.03);
+      box-shadow: 0 10px 0 #111;
+    }
+  }
+
+  /* Overlay screens */
+  .overlay {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(15, 22, 55, 0.62);
+    z-index: 20;
+    padding: 16px;
+    backdrop-filter: blur(2px);
+  }
+  .overlay.hidden {
+    display: none;
+  }
+  .card {
+    background: #fff9db;
+    border: 6px solid #111;
+    border-radius: 24px;
+    box-shadow: 0 12px 0 #111, 0 20px 40px rgba(0, 0, 0, 0.5);
+    padding: 16px 26px 18px;
+    max-width: 660px;
+    width: 92%;
+    text-align: center;
+    position: relative;
+    touch-action: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    animation: popIn 0.35s cubic-bezier(0.22, 1.4, 0.36, 1);
+  }
+  #title-art {
+    display: block;
+    width: 100%;
+    max-width: 580px;
+    height: auto;
+    margin: 6px auto 10px;
+    border: 4px solid #111;
+    border-radius: 16px;
+    box-shadow: 0 5px 0 #111;
+    background: #2980ff;
+  }
+  @keyframes popIn {
+    0% { transform: scale(0.55) rotate(-4deg); opacity: 0; }
+    100% { transform: scale(1) rotate(0deg); opacity: 1; }
+  }
+  .badge {
+    display: inline-block;
+    background: #ff4757;
+    color: #fff;
+    border: 4px solid #111;
+    border-radius: 999px;
+    padding: 4px 16px;
+    font-size: 13px;
+    font-weight: 900;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    box-shadow: 0 4px 0 #111;
+    transform: rotate(-2deg);
+    margin-bottom: 8px;
+  }
+  .title-text {
+    margin: 2px 0 6px;
+    font-family: "Arial Black", Impact, sans-serif;
+    font-size: clamp(26px, 4.2vw, 42px);
+    line-height: 1.05;
+    color: #ffbe0b;
+    -webkit-text-stroke: 3px #111;
+    text-shadow: 0 5px 0 #111;
+    letter-spacing: 1px;
+  }
+  .title-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    margin: 2px 0 6px;
+  }
+  .title-bagel {
+    width: 38px;
+    height: 38px;
+    flex-shrink: 0;
+    filter: drop-shadow(0 4px 0 #111);
+    animation: bagelBob 2.2s ease-in-out infinite;
+  }
+  .title-bagel.right {
+    animation-delay: -1.1s;
+  }
+  @keyframes bagelBob {
+    0%, 100% { transform: translateY(0) rotate(-10deg); }
+    50% { transform: translateY(-4px) rotate(10deg); }
+  }
+  .title-text.win {
+    color: #2ef2ff;
+  }
+  .title-text.lose {
+    color: #ff4757;
+  }
+  .subtitle {
+    margin: 0 0 16px;
+    font-size: 15px;
+    font-weight: 800;
+    color: #222;
+  }
+  .controls-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin: 10px 0 14px;
+    text-align: left;
+  }
+  .ctrl-item {
+    background: #fff;
+    border: 3px solid #111;
+    border-radius: 12px;
+    padding: 8px 12px;
+    box-shadow: 0 4px 0 #111;
+    font-size: 13px;
+    font-weight: 700;
+    color: #111;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .key-pill {
+    background: #ffe135;
+    border: 3px solid #111;
+    border-radius: 8px;
+    padding: 3px 8px;
+    font-weight: 900;
+    font-size: 12px;
+    white-space: nowrap;
+    box-shadow: 0 2px 0 #111;
+  }
+  .key-pill.laser {
+    background: #2ef2ff;
+  }
+  .stats-box {
+    display: flex;
+    justify-content: space-around;
+    gap: 10px;
+    background: #fff;
+    border: 4px solid #111;
+    border-radius: 16px;
+    padding: 12px;
+    margin: 14px 0 20px;
+    box-shadow: 0 5px 0 #111;
+  }
+  .stat {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .stat-val {
+    font-family: "Arial Black", sans-serif;
+    font-size: 26px;
+    color: #ff4757;
+    -webkit-text-stroke: 1.5px #111;
+  }
+  .stat-lbl {
+    font-size: 11px;
+    font-weight: 900;
+    color: #333;
+    text-transform: uppercase;
+  }
+
+  /* Victory Comic-Book Rank Stamp */
+  .rank-stamp {
+    position: absolute;
+    top: -18px;
+    right: -14px;
+    width: 96px;
+    height: 96px;
+    border-radius: 50%;
+    border: 5px solid #111;
+    background: #ffe135;
+    box-shadow: 0 6px 0 #111, 0 10px 20px rgba(0, 0, 0, 0.35);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    transform: rotate(11deg);
+    animation: stampSlam 0.45s cubic-bezier(0.2, 1.5, 0.35, 1) 0.15s both;
+  }
+  @keyframes stampSlam {
+    0% { transform: scale(2.4) rotate(-18deg); opacity: 0; }
+    100% { transform: scale(1) rotate(11deg); opacity: 1; }
+  }
+  .rank-letter {
+    font-family: "Arial Black", Impact, sans-serif;
+    font-size: 44px;
+    line-height: 0.95;
+    color: #fff;
+    -webkit-text-stroke: 3px #111;
+    text-shadow: 0 3px 0 #111;
+  }
+  .rank-tag {
+    font-size: 8.5px;
+    font-weight: 900;
+    color: #111;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    margin-top: 2px;
+  }
+
+  .mobile-hint {
+    display: none;
+    margin: 4px 0 8px;
+    font-size: 12px;
+    font-weight: 800;
+    color: #222;
+  }
+  .touch-only {
+    display: none;
+  }
+  body.touch-mode .kb-only {
+    display: none;
+  }
+  body.touch-mode .touch-only {
+    display: inline;
+  }
+  @media (pointer: coarse) {
+    body:not(.keyboard-mode) .kb-only {
+      display: none;
+    }
+    body:not(.keyboard-mode) .touch-only {
+      display: inline;
+    }
+  }
+
+  /* On-screen Mobile Touch Controls (hidden on desktop; only shown while playing on touch devices) */
+  #touch-controls {
+    display: none;
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 16;
+  }
+  body.playing:not(.keyboard-mode) #touch-controls.active {
+    display: block;
+  }
+  @media (pointer: coarse) {
+    .overlay {
+      backdrop-filter: none;
+      background: rgba(15, 22, 55, 0.72);
+    }
+    body.playing:not(.keyboard-mode) #touch-controls {
+      display: block;
+    }
+  }
+  .touch-group {
+    position: absolute;
+    bottom: max(16px, env(safe-area-inset-bottom));
+    display: flex;
+    gap: 14px;
+    pointer-events: auto;
+  }
+  .touch-group.left {
+    left: max(16px, env(safe-area-inset-left));
+  }
+  .touch-group.right {
+    right: max(16px, env(safe-area-inset-right));
+    bottom: max(14px, env(safe-area-inset-bottom));
+    width: 158px;
+    height: 148px;
+    display: block;
+    pointer-events: none;
+  }
+  .touch-btn {
+    position: relative;
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    border: 4px solid #111;
+    background: rgba(255, 225, 53, 0.9);
+    color: #111;
+    font-family: "Arial Black", sans-serif;
+    font-size: 20px;
+    font-weight: 900;
+    box-shadow: 0 4px 0 #111;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    touch-action: none;
+    pointer-events: auto;
+    -webkit-tap-highlight-color: transparent;
+  }
+  /* Forgiving invisible hit-area around mobile buttons (sized to avoid adjacent overlap) */
+  .touch-btn::after {
+    content: "";
+    position: absolute;
+    inset: -6px;
+    border-radius: 50%;
+  }
+  .touch-btn:active, .touch-btn.pressed {
+    transform: translateY(3px) scale(0.95);
+    box-shadow: 0 1px 0 #111;
+  }
+  .touch-btn.jump {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: 78px;
+    height: 78px;
+    background: rgba(46, 213, 115, 0.94);
+    font-size: 15px;
+  }
+  .touch-btn.bagel {
+    position: absolute;
+    right: 92px;
+    bottom: 8px;
+    width: 62px;
+    height: 62px;
+    background: rgba(255, 159, 67, 0.92);
+    font-size: 11px;
+  }
+  .touch-btn.laser {
+    position: absolute;
+    right: 12px;
+    bottom: 92px;
+    width: 56px;
+    height: 56px;
+    background: rgba(46, 242, 255, 0.92);
+    font-size: 11px;
+  }
+
+  /* Automatic Horizontal (Landscape) Mode on Smartphones only (with safe 100vh fallback before 100dvh!) */
+  @media (pointer: coarse) and (orientation: portrait) and (max-width: 600px) {
+    #game-shell {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      width: min(100vh, calc(100vw * 16 / 9));
+      width: min(100dvh, calc(100vw * 16 / 9));
+      height: min(100vw, calc(100vh * 9 / 16));
+      height: min(100vw, calc(100dvh * 9 / 16));
+      max-width: none;
+      max-height: none;
+      aspect-ratio: 16 / 9;
+      border-width: 3px;
+      border-radius: 0;
+      box-shadow: none;
+      transform: translate(-50%, -50%) rotate(90deg);
+    }
+  }
+  /* Tablets in Portrait: stay upright in a clean full-width 16:9 frame instead of forcing 90° rotation */
+  @media (pointer: coarse) and (orientation: portrait) and (min-width: 601px) {
+    #game-shell {
+      width: min(98vw, calc(100vh * 16 / 9));
+      width: min(98vw, calc(100dvh * 16 / 9));
+      height: min(96vh, calc(98vw * 9 / 16));
+      height: min(96dvh, calc(98vw * 9 / 16));
+      max-height: 96vh;
+      max-height: 96dvh;
+    }
+  }
+  @media (pointer: coarse) and (orientation: landscape) {
+    #game-shell {
+      width: min(100vw, calc(100vh * 16 / 9));
+      width: min(100vw, calc(100dvh * 16 / 9));
+      height: min(100vh, calc(100vw * 9 / 16));
+      height: min(100dvh, calc(100vw * 9 / 16));
+      max-height: 100vh;
+      max-height: 100dvh;
+      border-width: 3px;
+      border-radius: 0;
+      box-shadow: none;
+    }
+  }
+  /* Tablet layout (iPad / Android tablets): keep full-size HUD & overlays, comfy touch buttons, keyboard-aware hints */
+  @media (pointer: coarse) and (min-width: 601px) and (min-height: 501px) {
+    #hud-controls {
+      top: max(12px, env(safe-area-inset-top));
+      right: max(12px, env(safe-area-inset-right));
+      gap: 8px;
+    }
+    #hud-controls .cartoon-btn {
+      font-size: 13px;
+      padding: 6px 12px;
+    }
+    .card {
+      max-height: 94%;
+      overflow-y: auto;
+    }
+    .rank-stamp {
+      top: 8px;
+      right: 8px;
+      width: 82px;
+      height: 82px;
+    }
+    .rank-letter {
+      font-size: 36px;
+    }
+    body:not(.keyboard-mode) .controls-grid {
+      display: none;
+    }
+    body:not(.keyboard-mode) .mobile-hint {
+      display: block;
+      font-size: 14px;
+      margin: 8px 0 12px;
+    }
+    body.keyboard-mode .controls-grid {
+      display: grid;
+    }
+    body.keyboard-mode .mobile-hint {
+      display: none;
+    }
+  }
+  /* Larger tablets in landscape: slightly bigger, more ergonomic touch buttons */
+  @media (pointer: coarse) and (min-width: 900px) and (min-height: 600px) {
+    .touch-group {
+      bottom: max(22px, env(safe-area-inset-bottom));
+      gap: 18px;
+    }
+    .touch-group.left {
+      left: max(22px, env(safe-area-inset-left));
+    }
+    .touch-group.right {
+      right: max(22px, env(safe-area-inset-right));
+      bottom: max(20px, env(safe-area-inset-bottom));
+      width: 182px;
+      height: 170px;
+    }
+    .touch-btn {
+      width: 72px;
+      height: 72px;
+      font-size: 22px;
+    }
+    .touch-btn.jump {
+      width: 88px;
+      height: 88px;
+      font-size: 16px;
+    }
+    .touch-btn.bagel {
+      right: 104px;
+      bottom: 10px;
+      width: 70px;
+      height: 70px;
+      font-size: 12px;
+    }
+    .touch-btn.laser {
+      right: 14px;
+      bottom: 102px;
+      width: 64px;
+      height: 64px;
+      font-size: 12px;
+    }
+  }
+  /* Compact mobile layout for HUD buttons & overlays (smartphones only) */
+  @media (pointer: coarse) and (max-width: 600px), (pointer: coarse) and (max-height: 500px) {
+    #hud-controls {
+      top: max(6px, env(safe-area-inset-top));
+      right: max(6px, env(safe-area-inset-right));
+      gap: 4px;
+    }
+    #hud-controls .cartoon-btn {
+      font-size: 9.5px;
+      padding: 3px 6px;
+      border-width: 2px;
+      border-radius: 7px;
+      box-shadow: 0 2px 0 #111;
+    }
+    .touch-group {
+      bottom: max(10px, env(safe-area-inset-bottom));
+      gap: 12px;
+    }
+    .touch-group.left {
+      left: max(12px, env(safe-area-inset-left));
+    }
+    .touch-group.right {
+      right: max(12px, env(safe-area-inset-right));
+      bottom: max(10px, env(safe-area-inset-bottom));
+      width: 136px;
+      height: 128px;
+    }
+    .touch-btn {
+      width: 54px;
+      height: 54px;
+      border-width: 3px;
+      font-size: 17px;
+    }
+    .touch-btn::after {
+      inset: -5px;
+    }
+    .touch-btn.jump {
+      width: 68px;
+      height: 68px;
+      font-size: 13px;
+    }
+    .touch-btn.bagel {
+      right: 80px;
+      bottom: 6px;
+      width: 54px;
+      height: 54px;
+      font-size: 10px;
+    }
+    .touch-btn.laser {
+      right: 10px;
+      bottom: 80px;
+      width: 48px;
+      height: 48px;
+      font-size: 10px;
+    }
+    .overlay {
+      padding: 8px;
+    }
+    .card {
+      padding: 10px 16px 12px;
+      border-width: 4px;
+      border-radius: 16px;
+      max-height: 96%;
+      overflow-y: auto;
+    }
+    .title-text {
+      font-size: 23px;
+      -webkit-text-stroke: 2px #111;
+      text-shadow: 0 3px 0 #111;
+    }
+    .title-bagel {
+      width: 24px;
+      height: 24px;
+    }
+    #title-art {
+      max-height: 112px;
+      width: auto;
+      margin: 4px auto 6px;
+    }
+    .controls-grid {
+      display: none;
+    }
+    .mobile-hint {
+      display: block;
+    }
+    .cartoon-btn.big {
+      font-size: 16px;
+      padding: 8px 24px;
+      border-width: 4px;
+      box-shadow: 0 4px 0 #111;
+    }
+    .stats-box {
+      padding: 7px;
+      margin: 6px 0 10px;
+    }
+    .stat-val {
+      font-size: 19px;
+    }
+    .rank-stamp {
+      width: 62px;
+      height: 62px;
+      top: 6px;
+      right: 6px;
+      border-width: 4px;
+    }
+    .rank-letter {
+      font-size: 27px;
+      -webkit-text-stroke: 2px #111;
+    }
+    .rank-tag {
+      font-size: 7px;
+    }
+  }
+  /* Remap safe-area insets inside 90° clockwise rotated portrait smartphones (must follow compact mobile rules) */
+  @media (pointer: coarse) and (orientation: portrait) and (max-width: 600px) {
+    .touch-group {
+      bottom: max(10px, env(safe-area-inset-left));
+    }
+    .touch-group.left {
+      left: max(12px, env(safe-area-inset-top));
+    }
+    .touch-group.right {
+      right: max(12px, env(safe-area-inset-bottom));
+      bottom: max(10px, env(safe-area-inset-left));
+    }
+    #hud-controls {
+      top: max(6px, env(safe-area-inset-right));
+      right: max(6px, env(safe-area-inset-bottom));
+    }
+  }
+</style>
+</head>
+<body>
+<div id="game-shell">
+  <canvas id="game" width="960" height="540"></canvas>
+
+  <div id="hud-controls">
+    <button id="btn-pause" class="cartoon-btn" style="background:#fff9db;" title="Pause (P / Esc)">PAUSE</button>
+    <button id="btn-music" class="cartoon-btn" style="background:#7bed9f;" title="Toggle Music">MUSIC: ON</button>
+    <button id="btn-mute" class="cartoon-btn cyan" title="Toggle Sound Effects">SFX: ON</button>
+    <button id="btn-restart" class="cartoon-btn" title="Restart Level (R)">RESTART</button>
+  </div>
+
+  <!-- MOBILE TOUCH CONTROLS (Auto-shown on touch devices) -->
+  <div id="touch-controls">
+    <div class="touch-group left">
+      <button id="t-left" class="touch-btn" aria-label="Move Left">◀</button>
+      <button id="t-right" class="touch-btn" aria-label="Move Right">▶</button>
+    </div>
+    <div class="touch-group right">
+      <button id="t-bagel" class="touch-btn bagel" aria-label="Bagel Throw">BAGEL</button>
+      <button id="t-laser" class="touch-btn laser" aria-label="Space Laser">LASER</button>
+      <button id="t-jump" class="touch-btn jump" aria-label="Jump">JUMP</button>
+    </div>
+  </div>
+
+  <!-- PAUSE SCREEN -->
+  <div id="screen-pause" class="overlay hidden">
+    <div class="card" style="max-width:460px;">
+      <div class="badge" style="background:#ffe135;color:#111;">INTERMISSION!</div>
+      <h1 class="title-text">PAUSED</h1>
+      <p class="subtitle">Grab a schmear break! <span class="kb-only">Press <strong>P</strong> or <strong>ESC</strong></span><span class="touch-only">Tap <strong>RESUME</strong></span> to jump right back in.</p>
+      <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
+        <button id="btn-resume" class="cartoon-btn big cyan">RESUME</button>
+        <button id="btn-pause-restart" class="cartoon-btn big">RESTART</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- START SCREEN -->
+  <div id="screen-start" class="overlay">
+    <div class="card">
+      <div class="title-row">
+        <svg class="title-bagel" viewBox="0 0 48 48" aria-hidden="true">
+          <circle cx="24" cy="24" r="20" fill="#e58e26" stroke="#111" stroke-width="4"/>
+          <path d="M12 16 A14 14 0 0 1 32 11" fill="none" stroke="#f8c291" stroke-width="4" stroke-linecap="round"/>
+          <circle cx="24" cy="24" r="6.5" fill="#fff9db" stroke="#111" stroke-width="3.5"/>
+          <rect x="13" y="13" width="4.5" height="2.4" rx="1" fill="#fff9db" transform="rotate(25 15 14)"/>
+          <rect x="31" y="14" width="3.2" height="3.2" rx="1" fill="#111"/>
+          <rect x="11" y="29" width="3.2" height="3.2" rx="1" fill="#111"/>
+          <rect x="31" y="30" width="4.5" height="2.4" rx="1" fill="#fff9db" transform="rotate(-30 33 31)"/>
+          <rect x="22" y="8" width="4.5" height="2.4" rx="1" fill="#fff9db"/>
+          <rect x="21" y="36" width="5" height="2.8" rx="1" fill="#d1ccc0" transform="rotate(20 23 37)"/>
+        </svg>
+        <h1 class="title-text" style="margin:0;">KEL'S BAGEL BLITZ!</h1>
+        <svg class="title-bagel right" viewBox="0 0 48 48" aria-hidden="true">
+          <circle cx="24" cy="24" r="20" fill="#e58e26" stroke="#111" stroke-width="4"/>
+          <path d="M12 16 A14 14 0 0 1 32 11" fill="none" stroke="#f8c291" stroke-width="4" stroke-linecap="round"/>
+          <circle cx="24" cy="24" r="6.5" fill="#fff9db" stroke="#111" stroke-width="3.5"/>
+          <rect x="13" y="13" width="4.5" height="2.4" rx="1" fill="#fff9db" transform="rotate(25 15 14)"/>
+          <rect x="31" y="14" width="3.2" height="3.2" rx="1" fill="#111"/>
+          <rect x="11" y="29" width="3.2" height="3.2" rx="1" fill="#111"/>
+          <rect x="31" y="30" width="4.5" height="2.4" rx="1" fill="#fff9db" transform="rotate(-30 33 31)"/>
+          <rect x="22" y="8" width="4.5" height="2.4" rx="1" fill="#fff9db"/>
+          <rect x="21" y="36" width="5" height="2.8" rx="1" fill="#d1ccc0" transform="rotate(20 23 37)"/>
+        </svg>
+      </div>
+      <canvas id="title-art" width="580" height="162"></canvas>
+      <p class="mobile-hint">Use the on-screen buttons to Run, Jump, Throw Bagels &amp; Fire the Laser!</p>
+      <div class="controls-grid">
+        <div class="ctrl-item"><span class="key-pill">← / →</span><span>Run</span></div>
+        <div class="ctrl-item"><span class="key-pill">SPACE / ↑</span><span>Jump</span></div>
+        <div class="ctrl-item"><span class="key-pill">Z</span><span>Giant Bagel Throw</span></div>
+        <div class="ctrl-item"><span class="key-pill laser">X</span><span>Orbital Space Laser</span></div>
+      </div>
+      <button id="btn-play" class="cartoon-btn big red">PLAY NOW!</button>
+    </div>
+  </div>
+
+  <!-- VICTORY SCREEN -->
+  <div id="screen-win" class="overlay hidden">
+    <div class="card">
+      <div class="rank-stamp" id="win-rank-stamp">
+        <span class="rank-letter" id="win-rank-letter">S</span>
+        <span class="rank-tag" id="win-rank-tag">BAGEL LEGEND</span>
+      </div>
+      <div class="badge" style="background:#2ed573;color:#111;">STAGE CLEAR!</div>
+      <h1 class="title-text win">MAZEL TOV, KEL!</h1>
+      <p class="subtitle">The villains are schmeared, toasted, and thoroughly zapped! Deli justice prevails!</p>
+      <div class="stats-box">
+        <div class="stat"><span class="stat-val" id="win-score">0</span><span class="stat-lbl">Final Score</span></div>
+        <div class="stat"><span class="stat-val" id="win-time">0:00.0</span><span class="stat-lbl">Clear Time</span></div>
+        <div class="stat"><span class="stat-val" id="win-bagels">0/20</span><span class="stat-lbl">Bagels</span></div>
+        <div class="stat"><span class="stat-val" id="win-ko">0/6</span><span class="stat-lbl">Villains KO'd</span></div>
+        <div class="stat"><span class="stat-val" id="win-lives">3</span><span class="stat-lbl">Lives Left</span></div>
+      </div>
+      <button id="btn-win-restart" class="cartoon-btn big">PLAY AGAIN!</button>
+    </div>
+  </div>
+
+  <!-- GAME OVER SCREEN -->
+  <div id="screen-lose" class="overlay hidden">
+    <div class="card">
+      <div class="badge">OY VEY!</div>
+      <h1 class="title-text lose">OUT OF SCHMEAR!</h1>
+      <p class="subtitle">Kel got spun out! Dust off the sesame seeds and show those goons who's boss!</p>
+      <div class="stats-box">
+        <div class="stat"><span class="stat-val" id="lose-score">0</span><span class="stat-lbl">Score</span></div>
+        <div class="stat"><span class="stat-val" id="lose-bagels">0/20</span><span class="stat-lbl">Bagels</span></div>
+        <div class="stat"><span class="stat-val" id="lose-ko">0/6</span><span class="stat-lbl">Villains KO'd</span></div>
+      </div>
+      <button id="btn-lose-restart" class="cartoon-btn big red">TRY AGAIN!</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  const canvas = document.getElementById('game');
+  const ctx = canvas.getContext('2d', { alpha: false });
+  const W = 960;
+  const H = 540;
+  const DPR = Math.min(window.devicePixelRatio || 1, 2);
+  canvas.width = W * DPR;
+  canvas.height = H * DPR;
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+
+  // UI Elements
+  const screenStart = document.getElementById('screen-start');
+  const screenPause = document.getElementById('screen-pause');
+  const screenWin = document.getElementById('screen-win');
+  const screenLose = document.getElementById('screen-lose');
+  const btnPlay = document.getElementById('btn-play');
+  const btnPause = document.getElementById('btn-pause');
+  const btnResume = document.getElementById('btn-resume');
+  const btnPauseRestart = document.getElementById('btn-pause-restart');
+  const btnRestart = document.getElementById('btn-restart');
+  const btnMusic = document.getElementById('btn-music');
+  const btnMute = document.getElementById('btn-mute');
+  const touchControls = document.getElementById('touch-controls');
+  const btnWinRestart = document.getElementById('btn-win-restart');
+  const btnLoseRestart = document.getElementById('btn-lose-restart');
+  const winScoreEl = document.getElementById('win-score');
+  const winTimeEl = document.getElementById('win-time');
+  const winBagelsEl = document.getElementById('win-bagels');
+  const winKoEl = document.getElementById('win-ko');
+  const winLivesEl = document.getElementById('win-lives');
+  const winRankStampEl = document.getElementById('win-rank-stamp');
+  const winRankLetterEl = document.getElementById('win-rank-letter');
+  const winRankTagEl = document.getElementById('win-rank-tag');
+  const loseScoreEl = document.getElementById('lose-score');
+  const loseBagelsEl = document.getElementById('lose-bagels');
+  const loseKoEl = document.getElementById('lose-ko');
+
+  // =========================================================================
+  // WEB AUDIO API SYNTHESIZER (Wacky Retro Cartoon SFX)
+  // =========================================================================
+  class SoundFX {
+    constructor() {
+      this.ctx = null;
+      this.noiseBuffer = null;
+      this.muted = false;
+    }
+    unlock() {
+      if (!this.ctx) {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (AudioCtx) {
+          this.ctx = new AudioCtx();
+          // Pre-generate one reusable 0.5s white noise buffer
+          const len = Math.floor(this.ctx.sampleRate * 0.5);
+          this.noiseBuffer = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+          const data = this.noiseBuffer.getChannelData(0);
+          for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+        }
+      }
+      if (this.ctx && this.ctx.state === 'suspended') {
+        const res = this.ctx.resume();
+        if (res && res.catch) res.catch(() => {});
+      }
+    }
+    suspend() {
+      if (this.ctx && this.ctx.state === 'running') {
+        const res = this.ctx.suspend();
+        if (res && res.catch) res.catch(() => {});
+      }
+    }
+    toggleMute() {
+      this.muted = !this.muted;
+      btnMute.textContent = this.muted ? 'SFX: OFF' : 'SFX: ON';
+      btnMute.style.background = this.muted ? '#ccc' : '#2ef2ff';
+    }
+    _canPlay() {
+      return !this.muted && this.ctx && this.ctx.state === 'running';
+    }
+    // Cartoon spring boing
+    jump() {
+      if (!this._canPlay()) return;
+      const t = this.ctx.currentTime;
+      const osc = this.ctx.createOscillator();
+      const lfo = this.ctx.createOscillator();
+      const lfoGain = this.ctx.createGain();
+      const gain = this.ctx.createGain();
+
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(190, t);
+      osc.frequency.exponentialRampToValueAtTime(560, t + 0.14);
+      osc.frequency.exponentialRampToValueAtTime(420, t + 0.24);
+
+      lfo.frequency.setValueAtTime(28, t);
+      lfoGain.gain.setValueAtTime(22, t);
+      lfo.connect(lfoGain);
+      lfoGain.connect(osc.frequency);
+
+      gain.gain.setValueAtTime(0.24, t);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.26);
+
+      osc.connect(gain);
+      gain.connect(this.ctx.destination);
+      osc.start(t);
+      lfo.start(t);
+      osc.stop(t + 0.27);
+      lfo.stop(t + 0.27);
+    }
+    // Bagel throw whoosh
+    throwBagel() {
+      if (!this._canPlay()) return;
+      const t = this.ctx.currentTime;
+      // Filtered noise whoosh (reuses pre-generated noise buffer)
+      if (this.noiseBuffer) {
+        const noise = this.ctx.createBufferSource();
+        noise.buffer = this.noiseBuffer;
+
+        const filter = this.ctx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.setValueAtTime(900, t);
+        filter.frequency.exponentialRampToValueAtTime(240, t + 0.16);
+        filter.Q.value = 2.5;
+
+        const gain = this.ctx.createGain();
+        gain.gain.setValueAtTime(0.25, t);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.17);
+
+        noise.connect(filter);
+        filter.connect(gain);
+        gain.connect(this.ctx.destination);
+        noise.start(t);
+        noise.stop(t + 0.18);
+      }
+
+      // Cartoon zip tone
+      const osc = this.ctx.createOscillator();
+      const og = this.ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(420, t);
+      osc.frequency.exponentialRampToValueAtTime(780, t + 0.06);
+      osc.frequency.exponentialRampToValueAtTime(260, t + 0.14);
+      og.gain.setValueAtTime(0.14, t);
+      og.gain.exponentialRampToValueAtTime(0.001, t + 0.15);
+      osc.connect(og);
+      og.connect(this.ctx.destination);
+      osc.start(t);
+      osc.stop(t + 0.16);
+    }
+    // Bagel impact / SCHMEARED splat + cartoon launch whistle
+    schmear() {
+      if (!this._canPlay()) return;
+      const t = this.ctx.currentTime;
+      // Low cartoon thwack/splat
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(240, t);
+      osc.frequency.exponentialRampToValueAtTime(55, t + 0.14);
+      gain.gain.setValueAtTime(0.28, t);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.16);
+      osc.connect(gain);
+      gain.connect(this.ctx.destination);
+      osc.start(t);
+      osc.stop(t + 0.17);
+
+      // Comical rising fly-away whistle
+      const w = this.ctx.createOscillator();
+      const wg = this.ctx.createGain();
+      w.type = 'sine';
+      w.frequency.setValueAtTime(420, t + 0.04);
+      w.frequency.exponentialRampToValueAtTime(1450, t + 0.34);
+      wg.gain.setValueAtTime(0.001, t);
+      wg.gain.linearRampToValueAtTime(0.16, t + 0.06);
+      wg.gain.exponentialRampToValueAtTime(0.001, t + 0.36);
+      w.connect(wg);
+      wg.connect(this.ctx.destination);
+      w.start(t + 0.03);
+      w.stop(t + 0.37);
+    }
+    // Detonator click + sci-fi target lock beeps
+    laserLock() {
+      if (!this._canPlay()) return;
+      const t = this.ctx.currentTime;
+      // Click
+      const c = this.ctx.createOscillator();
+      const cg = this.ctx.createGain();
+      c.type = 'square';
+      c.frequency.setValueAtTime(180, t);
+      c.frequency.exponentialRampToValueAtTime(60, t + 0.04);
+      cg.gain.setValueAtTime(0.22, t);
+      cg.gain.exponentialRampToValueAtTime(0.001, t + 0.05);
+      c.connect(cg);
+      cg.connect(this.ctx.destination);
+      c.start(t);
+      c.stop(t + 0.055);
+
+      // Lock-on beeps
+      [0.06, 0.18, 0.30].forEach((offset, i) => {
+        const b = this.ctx.createOscillator();
+        const bg = this.ctx.createGain();
+        b.type = 'square';
+        b.frequency.setValueAtTime(700 + i * 240, t + offset);
+        bg.gain.setValueAtTime(0.13, t + offset);
+        bg.gain.exponentialRampToValueAtTime(0.001, t + offset + 0.08);
+        b.connect(bg);
+        bg.connect(this.ctx.destination);
+        b.start(t + offset);
+        b.stop(t + offset + 0.09);
+      });
+    }
+    // Massive Orbital Space Laser ZAP!
+    laserBlast() {
+      if (!this._canPlay()) return;
+      const t = this.ctx.currentTime;
+      // Sub bass boom
+      const sub = this.ctx.createOscillator();
+      const sg = this.ctx.createGain();
+      sub.type = 'sine';
+      sub.frequency.setValueAtTime(140, t);
+      sub.frequency.exponentialRampToValueAtTime(32, t + 0.55);
+      sg.gain.setValueAtTime(0.4, t);
+      sg.gain.exponentialRampToValueAtTime(0.001, t + 0.6);
+      sub.connect(sg);
+      sg.connect(this.ctx.destination);
+      sub.start(t);
+      sub.stop(t + 0.62);
+
+      // Sci-fi sawtooth laser sweep
+      const zap = this.ctx.createOscillator();
+      const zg = this.ctx.createGain();
+      zap.type = 'sawtooth';
+      zap.frequency.setValueAtTime(1600, t);
+      zap.frequency.exponentialRampToValueAtTime(190, t + 0.45);
+      zg.gain.setValueAtTime(0.24, t);
+      zg.gain.exponentialRampToValueAtTime(0.001, t + 0.5);
+      zap.connect(zg);
+      zg.connect(this.ctx.destination);
+      zap.start(t);
+      zap.stop(t + 0.52);
+
+      // Electric sizzle noise (reuses pre-generated noise buffer)
+      if (this.noiseBuffer) {
+        const ns = this.ctx.createBufferSource();
+        ns.buffer = this.noiseBuffer;
+        const filt = this.ctx.createBiquadFilter();
+        filt.type = 'highpass';
+        filt.frequency.value = 1400;
+        const ng = this.ctx.createGain();
+        ng.gain.setValueAtTime(0.18, t);
+        ng.gain.exponentialRampToValueAtTime(0.001, t + 0.42);
+        ns.connect(filt);
+        filt.connect(ng);
+        ng.connect(this.ctx.destination);
+        ns.start(t);
+        ns.stop(t + 0.43);
+      }
+    }
+    // Hurt / spin-out sound
+    hurt() {
+      if (!this._canPlay()) return;
+      const t = this.ctx.currentTime;
+      const osc = this.ctx.createOscillator();
+      const lfo = this.ctx.createOscillator();
+      const lg = this.ctx.createGain();
+      const gain = this.ctx.createGain();
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(480, t);
+      osc.frequency.exponentialRampToValueAtTime(110, t + 0.42);
+      lfo.frequency.setValueAtTime(18, t);
+      lg.gain.setValueAtTime(35, t);
+      lfo.connect(lg);
+      lg.connect(osc.frequency);
+      gain.gain.setValueAtTime(0.22, t);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.44);
+      osc.connect(gain);
+      gain.connect(this.ctx.destination);
+      osc.start(t);
+      lfo.start(t);
+      osc.stop(t + 0.45);
+      lfo.stop(t + 0.45);
+    }
+    // Collectible chime
+    pickup() {
+      if (!this._canPlay()) return;
+      const t = this.ctx.currentTime;
+      [660, 990].forEach((freq, i) => {
+        const o = this.ctx.createOscillator();
+        const g = this.ctx.createGain();
+        o.type = 'triangle';
+        o.frequency.setValueAtTime(freq, t + i * 0.065);
+        g.gain.setValueAtTime(0.18, t + i * 0.065);
+        g.gain.exponentialRampToValueAtTime(0.001, t + i * 0.065 + 0.14);
+        o.connect(g);
+        g.connect(this.ctx.destination);
+        o.start(t + i * 0.065);
+        o.stop(t + i * 0.065 + 0.15);
+      });
+    }
+    // Laser ready ding
+    laserReady() {
+      if (!this._canPlay()) return;
+      const t = this.ctx.currentTime;
+      [523.25, 783.99, 1046.5].forEach((f, i) => {
+        const o = this.ctx.createOscillator();
+        const g = this.ctx.createGain();
+        o.type = 'sine';
+        o.frequency.setValueAtTime(f, t + i * 0.05);
+        g.gain.setValueAtTime(0.12, t + i * 0.05);
+        g.gain.exponentialRampToValueAtTime(0.001, t + i * 0.05 + 0.16);
+        o.connect(g);
+        g.connect(this.ctx.destination);
+        o.start(t + i * 0.05);
+        o.stop(t + i * 0.05 + 0.17);
+      });
+    }
+    // Celebratory Victory Fanfare
+    victory() {
+      if (!this._canPlay()) return;
+      const t = this.ctx.currentTime;
+      const notes = [
+        [523.25, 0.00, 0.13],
+        [659.25, 0.13, 0.13],
+        [783.99, 0.26, 0.13],
+        [1046.5, 0.40, 0.26],
+        [783.99, 0.68, 0.13],
+        [1046.5, 0.82, 0.55]
+      ];
+      notes.forEach(([freq, start, dur]) => {
+        const o = this.ctx.createOscillator();
+        const o2 = this.ctx.createOscillator();
+        const g = this.ctx.createGain();
+        o.type = 'square';
+        o2.type = 'triangle';
+        o.frequency.setValueAtTime(freq, t + start);
+        o2.frequency.setValueAtTime(freq * 0.5, t + start);
+        g.gain.setValueAtTime(0.15, t + start);
+        g.gain.exponentialRampToValueAtTime(0.001, t + start + dur);
+        o.connect(g);
+        o2.connect(g);
+        g.connect(this.ctx.destination);
+        o.start(t + start);
+        o2.start(t + start);
+        o.stop(t + start + dur + 0.02);
+        o2.stop(t + start + dur + 0.02);
+      });
+    }
+    // Comical wah-wah-waaah Game Over
+    gameOver() {
+      if (!this._canPlay()) return;
+      const t = this.ctx.currentTime;
+      const notes = [
+        [392.0, 0.00, 0.26],
+        [369.99, 0.28, 0.26],
+        [349.23, 0.56, 0.26],
+        [329.63, 0.84, 0.65]
+      ];
+      notes.forEach(([freq, start, dur], idx) => {
+        const o = this.ctx.createOscillator();
+        const g = this.ctx.createGain();
+        o.type = 'sawtooth';
+        o.frequency.setValueAtTime(freq, t + start);
+        if (idx === 3) {
+          o.frequency.linearRampToValueAtTime(freq * 0.86, t + start + dur);
+        }
+        g.gain.setValueAtTime(0.16, t + start);
+        g.gain.exponentialRampToValueAtTime(0.001, t + start + dur);
+        o.connect(g);
+        g.connect(this.ctx.destination);
+        o.start(t + start);
+        o.stop(t + start + dur + 0.02);
+      });
+    }
+  }
+
+  const sfx = new SoundFX();
+
+  // =========================================================================
+  // KLEZMER CHIPTUNE BACKGROUND MUSIC (D Freygish / Freylekhs Oom-Pah Loop)
+  // =========================================================================
+  class KlezmerMusic {
+    constructor(soundFx) {
+      this.sfx = soundFx;
+      this.enabled = true;
+      this.playing = false;
+      this.mode = 'main'; // 'main' | 'boss'
+      this.bpm = 146;
+      this.step = 0;
+      this.nextNoteTime = 0;
+      this.timerId = null;
+
+      // D Freygish (Phrygian Dominant): D, Eb, F#, G, A, Bb, C, D
+      const N = {
+        G2: 98.00, A2: 110.00, C3: 130.81, D3: 146.83, Eb3: 155.56,
+        F3s: 185.00, G3: 196.00, A3: 220.00, Bb3: 233.08, C4: 261.63,
+        D4: 293.66, Eb4: 311.13, F4s: 369.99, G4: 392.00,
+        A4: 440.00, Bb4: 466.16, C5: 523.25, D5: 587.33
+      };
+
+      const H = -1; // Sustain/hold previous note so sing-along melodies really sing!
+
+      const CH = {
+        D:  [N.D4, N.F4s, N.A4],
+        Gm: [N.G3, N.Bb3, N.D4],
+        Cm: [N.C4, N.Eb4, N.G4],
+        Eb: [N.Eb4, N.G4, N.Bb4]
+      };
+
+      // MAIN STAGE TUNE: Original Playful Klezmer Loop (146 BPM)
+      this.mainTrack = {
+        bpm: 146,
+        melody: [
+          N.D4, 0, N.D4, N.F4s, N.Eb4, N.D4, N.F4s, 0,
+          N.F4s, 0, N.F4s, N.A4, N.G4, N.F4s, N.A4, 0,
+          N.G4, 0, N.G4, N.Bb4, N.A4, N.G4, N.F4s, N.Eb4,
+          N.D4, N.Eb4, N.F4s, N.D4, N.A3, 0, 0, 0,
+          N.A4, 0, N.A4, N.Bb4, N.A4, N.G4, N.F4s, N.G4,
+          N.A4, 0, N.D5, N.C5, N.Bb4, N.A4, N.G4, 0,
+          N.G4, N.F4s, N.Eb4, N.D4, N.Eb4, N.F4s, N.G4, N.Eb4,
+          N.D4, 0, N.A4, 0, N.D4, 0, 0, 0
+        ],
+        bass: [
+          N.D3, N.A2, N.D3, N.A2,
+          N.G2, N.D3, N.D3, N.A2,
+          N.D3, N.A2, N.G2, N.C3,
+          N.Eb3, N.G2, N.D3, N.A2
+        ],
+        chords: [
+          CH.D, CH.D, CH.D, CH.D,
+          CH.Gm, CH.Gm, CH.D, CH.D,
+          CH.D, CH.D, CH.Gm, CH.Cm,
+          CH.Eb, CH.Gm, CH.D, CH.D
+        ]
+      };
+
+      // BOSS TUNE: Sing-Along "Hava Nagila" Circle-Dance Hora (176 BPM, 96 steps!)
+      this.bossTrack = {
+        bpm: 176,
+        melody: [
+          // "Ha-va na-gi-la, ha-va na-gi-la..."
+          N.D4, H, H, N.D4, N.F4s, N.Eb4, N.D4, 0,
+          N.F4s, H, H, N.F4s, N.A4, N.G4, N.F4s, 0,
+          // "Ha-va na-gi-la, ve-nis-me-cha!"
+          N.G4, H, H, N.G4, N.Bb4, N.A4, N.G4, 0,
+          N.F4s, N.Eb4, N.D4, H, H, 0, 0, 0,
+          // "Ha-va ne-ra-ne-na, ha-va ne-ra-ne-na..."
+          N.F4s, 0, N.F4s, N.Eb4, N.D4, H, N.D4, 0,
+          N.D4, 0, N.Eb4, N.D4, N.C4, H, N.C4, 0,
+          // "Ha-va ne-ra-ne-na, ve-nis-me-cha!"
+          N.C4, 0, N.Eb4, N.D4, N.C4, N.Bb3, N.A3, H,
+          N.A3, H, N.D4, N.F4s, N.A4, H, 0, 0,
+          // "U-ru, u-ru a-chim!" (Clapping circle-dance climax!)
+          N.A4, H, N.A4, H, N.A4, N.G4, N.F4s, N.G4,
+          N.A4, H, N.A4, H, N.A4, N.G4, N.F4s, N.Eb4,
+          N.D4, H, N.F4s, H, N.A4, H, N.D5, H,
+          N.C5, N.Bb4, N.A4, N.G4, N.F4s, N.Eb4, N.D4, H
+        ],
+        bass: [
+          N.D3, N.A2, N.D3, N.A2,
+          N.G2, N.D3, N.D3, N.A2,
+          N.D3, N.A2, N.C3, N.G2,
+          N.C3, N.G2, N.D3, N.A2,
+          N.D3, N.A2, N.D3, N.A2,
+          N.D3, N.A2, N.G2, N.D3
+        ],
+        chords: [
+          CH.D, CH.D, CH.D, CH.D,
+          CH.Gm, CH.Gm, CH.D, CH.D,
+          CH.D, CH.D, CH.Cm, CH.Cm,
+          CH.Cm, CH.Gm, CH.D, CH.D,
+          CH.D, CH.D, CH.D, CH.D,
+          CH.D, CH.D, CH.Gm, CH.D
+        ]
+      };
+    }
+
+    toggle() {
+      this.enabled = !this.enabled;
+      btnMusic.textContent = this.enabled ? 'MUSIC: ON' : 'MUSIC: OFF';
+      btnMusic.style.background = this.enabled ? '#7bed9f' : '#ccc';
+      if (!this.enabled) {
+        this.stop();
+      } else if (gameState === 'playing') {
+        this.start();
+      }
+    }
+
+    start(resetStep = false) {
+      if (!this.enabled || this.playing) return;
+      this.sfx.unlock();
+      if (!this.sfx.ctx) return;
+      this.playing = true;
+      if (resetStep) this.step = 0;
+      this.nextNoteTime = this.sfx.ctx.currentTime + 0.06;
+      this.timerId = setInterval(() => this._scheduler(), 45);
+    }
+
+    stop() {
+      this.playing = false;
+      if (this.timerId) {
+        clearInterval(this.timerId);
+        this.timerId = null;
+      }
+    }
+
+    setMode(mode) {
+      if (this.mode === mode) return;
+      this.mode = mode;
+      this.bpm = mode === 'boss' ? this.bossTrack.bpm : this.mainTrack.bpm;
+      this.step = 0; // Start the new tune cleanly from bar 1!
+    }
+
+    _scheduler() {
+      if (!this.playing || !this.enabled || !this.sfx.ctx || this.sfx.ctx.state !== 'running') return;
+      const now = this.sfx.ctx.currentTime;
+      if (this.nextNoteTime < now - 0.1) {
+        this.nextNoteTime = now + 0.05;
+      }
+      const track = this.mode === 'boss' ? this.bossTrack : this.mainTrack;
+      const stepDur = 60 / this.bpm / 2; // Eighth note at current BPM
+      while (this.nextNoteTime < now + 0.14) {
+        this._scheduleStep(this.step, this.nextNoteTime, stepDur);
+        this.nextNoteTime += stepDur;
+        this.step = (this.step + 1) % track.melody.length;
+      }
+    }
+
+    _scheduleStep(step, t, dur) {
+      const ctx = this.sfx.ctx;
+      const track = this.mode === 'boss' ? this.bossTrack : this.mainTrack;
+      const isBoss = this.mode === 'boss';
+
+      // 1. Playful Klezmer Clarinet / Brass Lead (supports sustained notes via -1!)
+      const freq = track.melody[step];
+      if (freq > 0) {
+        // Count how many consecutive hold (-1) steps follow this note
+        let holdSteps = 1;
+        while (
+          step + holdSteps < track.melody.length &&
+          track.melody[step + holdSteps] === -1
+        ) {
+          holdSteps++;
+        }
+        const noteDur = dur * holdSteps * 0.94;
+
+        const osc = ctx.createOscillator();
+        const filt = ctx.createBiquadFilter();
+        const gain = ctx.createGain();
+        osc.type = isBoss ? 'sawtooth' : 'square';
+        osc.frequency.setValueAtTime(freq, t);
+        filt.type = 'lowpass';
+        filt.frequency.setValueAtTime(isBoss ? 2400 : 1750, t);
+
+        gain.gain.setValueAtTime(0.001, t);
+        gain.gain.linearRampToValueAtTime(isBoss ? 0.09 : 0.075, t + 0.014);
+        gain.gain.setValueAtTime(isBoss ? 0.08 : 0.065, t + Math.max(0.02, noteDur * 0.72));
+        gain.gain.exponentialRampToValueAtTime(0.001, t + noteDur);
+
+        osc.connect(filt);
+        filt.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(t);
+        osc.stop(t + noteDur + 0.02);
+
+        // Warm octave-up sparkle on Boss lead so the melody really pops!
+        if (isBoss) {
+          const hi = ctx.createOscillator();
+          const hg = ctx.createGain();
+          hi.type = 'triangle';
+          hi.frequency.setValueAtTime(freq * 2, t);
+          hg.gain.setValueAtTime(0.001, t);
+          hg.gain.linearRampToValueAtTime(0.032, t + 0.015);
+          hg.gain.exponentialRampToValueAtTime(0.001, t + noteDur);
+          hi.connect(hg);
+          hg.connect(ctx.destination);
+          hi.start(t);
+          hi.stop(t + noteDur + 0.02);
+        }
+      }
+
+      // 2. Bouncy Oom-Pah Tuba Bass (beats 1 & 3)
+      if (step % 4 === 0) {
+        const bFreq = track.bass[Math.floor(step / 4) % track.bass.length];
+        const bOsc = ctx.createOscillator();
+        const bGain = ctx.createGain();
+        bOsc.type = 'triangle';
+        bOsc.frequency.setValueAtTime(bFreq, t);
+        bGain.gain.setValueAtTime(isBoss ? 0.16 : 0.14, t);
+        bGain.gain.exponentialRampToValueAtTime(0.001, t + dur * 1.35);
+        bOsc.connect(bGain);
+        bGain.connect(ctx.destination);
+        bOsc.start(t);
+        bOsc.stop(t + dur * 1.4);
+      }
+
+      // 3. Crisp Off-Beat Accordion Chord Stab (beats 2 & 4) — shares one filter & gain envelope across the triad
+      if (step % 4 === 2) {
+        const chord = track.chords[Math.floor(step / 4) % track.chords.length];
+        const cFilt = ctx.createBiquadFilter();
+        cFilt.type = 'lowpass';
+        cFilt.frequency.setValueAtTime(isBoss ? 1350 : 1100, t);
+        const cGain = ctx.createGain();
+        cGain.gain.setValueAtTime(isBoss ? 0.032 : 0.026, t);
+        cGain.gain.exponentialRampToValueAtTime(0.001, t + dur * 0.72);
+        cFilt.connect(cGain);
+        cGain.connect(ctx.destination);
+        for (let ci = 0; ci < chord.length; ci++) {
+          const cOsc = ctx.createOscillator();
+          cOsc.type = 'sawtooth';
+          cOsc.frequency.setValueAtTime(chord[ci], t);
+          cOsc.connect(cFilt);
+          cOsc.start(t);
+          cOsc.stop(t + dur * 0.78);
+        }
+
+        // 4. Punchy 3-Tap Circle-Dance Hora Hand Claps on off-beats during Boss Fight!
+        if (isBoss && this.sfx.noiseBuffer) {
+          [0, 0.011, 0.023].forEach((offset, idx) => {
+            const clap = ctx.createBufferSource();
+            clap.buffer = this.sfx.noiseBuffer;
+            const cFilt = ctx.createBiquadFilter();
+            cFilt.type = 'bandpass';
+            cFilt.frequency.setValueAtTime(1250, t + offset);
+            cFilt.Q.value = 0.85;
+            const cGain = ctx.createGain();
+            const peak = idx === 2 ? 0.42 : 0.28;
+            const tail = idx === 2 ? 0.11 : 0.035;
+            cGain.gain.setValueAtTime(peak, t + offset);
+            cGain.gain.exponentialRampToValueAtTime(0.001, t + offset + tail);
+            clap.connect(cFilt);
+            cFilt.connect(cGain);
+            cGain.connect(ctx.destination);
+            clap.start(t + offset);
+            clap.stop(t + offset + tail + 0.01);
+          });
+        }
+      }
+    }
+  }
+
+  const bgm = new KlezmerMusic(sfx);
+
+  // =========================================================================
+  // INPUT MANAGER
+  // =========================================================================
+  const keys = {};
+  let jumpBufferTimer = 0;
+  let queuedBagel = false;
+  let queuedLaser = false;
+
+  const isCoarsePointer = () => !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+  function isTouchUI() {
+    if (document.body.classList.contains('keyboard-mode')) return false;
+    return document.body.classList.contains('touch-mode') || isCoarsePointer();
+  }
+  function chancePer60(probAt60, dt) {
+    return Math.random() < 1 - Math.pow(1 - probAt60, dt * 60);
+  }
+
+  window.addEventListener('keydown', (e) => {
+    sfx.unlock();
+    const code = e.code;
+    if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'KeyZ', 'KeyX'].includes(code)) {
+      document.body.classList.add('keyboard-mode');
+      document.body.classList.remove('touch-mode');
+      if (touchControls) touchControls.classList.remove('active');
+    }
+    if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(code)) {
+      e.preventDefault();
+    }
+    if (!keys[code]) {
+      if (gameState === 'playing') {
+        if (code === 'Space' || code === 'ArrowUp') {
+          jumpBufferTimer = 0.14;
+        }
+        if (code === 'KeyZ') queuedBagel = true;
+        if (code === 'KeyX') queuedLaser = true;
+      } else if (code === 'Enter' && (!document.activeElement || document.activeElement.tagName !== 'BUTTON')) {
+        if (gameState === 'start' || (gameState === 'win' && !screenWin.classList.contains('hidden')) || (gameState === 'lose' && !screenLose.classList.contains('hidden'))) {
+          e.preventDefault();
+          startGame();
+        }
+      }
+      if (code === 'KeyP' || code === 'Escape') {
+        togglePause();
+      }
+      if (code === 'KeyR' && gameState !== 'start') {
+        startGame();
+      }
+    }
+    keys[code] = true;
+  });
+
+  window.addEventListener('keyup', (e) => {
+    keys[e.code] = false;
+  });
+
+  function clearInputs() {
+    for (const k in keys) keys[k] = false;
+    jumpBufferTimer = 0;
+    queuedBagel = false;
+    queuedLaser = false;
+    if (touchControls) {
+      touchControls.querySelectorAll('.touch-btn.pressed').forEach((el) => {
+        el.classList.remove('pressed');
+      });
+    }
+  }
+
+  // Prevent stuck movement keys or touch buttons if the browser window loses focus
+  window.addEventListener('blur', clearInputs);
+
+  // Auto-pause & suspend audio when tab is hidden or mobile app is backgrounded
+  function handleBackgrounded() {
+    clearInputs();
+    if (gameState === 'playing') {
+      togglePause();
+    } else {
+      bgm.stop();
+    }
+    sfx.suspend();
+  }
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+      handleBackgrounded();
+    } else if (sfx.ctx && sfx.ctx.state === 'suspended') {
+      sfx.unlock();
+    }
+  });
+  window.addEventListener('pagehide', handleBackgrounded);
+
+  // Auto-show touch controls if a touch screen is used (and exit keyboard mode on iPad/2-in-1s)
+  window.addEventListener('pointerdown', (e) => {
+    if (e.pointerType === 'touch' && touchControls) {
+      document.body.classList.remove('keyboard-mode');
+      document.body.classList.add('touch-mode');
+      touchControls.classList.add('active');
+    }
+  }, { passive: true });
+
+  // Pointer Events with setPointerCapture work reliably even inside 90° CSS rotation!
+  function bindTouchHold(id, code) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    const onDown = (e) => {
+      e.preventDefault();
+      sfx.unlock();
+      if (el.setPointerCapture) {
+        try { el.setPointerCapture(e.pointerId); } catch (_) {}
+      }
+      keys[code] = true;
+      el.classList.add('pressed');
+    };
+    const onUp = (e) => {
+      e.preventDefault();
+      keys[code] = false;
+      el.classList.remove('pressed');
+    };
+    el.addEventListener('pointerdown', onDown, { passive: false });
+    el.addEventListener('pointerup', onUp, { passive: false });
+    el.addEventListener('pointercancel', onUp, { passive: false });
+    el.addEventListener('lostpointercapture', onUp);
+  }
+  function bindTouchTap(id, action) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      sfx.unlock();
+      if (el.setPointerCapture) {
+        try { el.setPointerCapture(e.pointerId); } catch (_) {}
+      }
+      el.classList.add('pressed');
+      if (gameState === 'playing') action();
+    }, { passive: false });
+    const clear = (e) => { e.preventDefault(); el.classList.remove('pressed'); };
+    el.addEventListener('pointerup', clear, { passive: false });
+    el.addEventListener('pointercancel', clear, { passive: false });
+    el.addEventListener('lostpointercapture', clear);
+  }
+  bindTouchHold('t-left', 'ArrowLeft');
+  bindTouchHold('t-right', 'ArrowRight');
+  // Mobile JUMP supports full variable jump height when held!
+  (function bindTouchJump() {
+    const el = document.getElementById('t-jump');
+    if (!el) return;
+    el.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      sfx.unlock();
+      if (el.setPointerCapture) {
+        try { el.setPointerCapture(e.pointerId); } catch (_) {}
+      }
+      keys['Space'] = true;
+      el.classList.add('pressed');
+      if (gameState === 'playing') jumpBufferTimer = 0.14;
+    }, { passive: false });
+    const release = (e) => {
+      e.preventDefault();
+      keys['Space'] = false;
+      el.classList.remove('pressed');
+    };
+    el.addEventListener('pointerup', release, { passive: false });
+    el.addEventListener('pointercancel', release, { passive: false });
+    el.addEventListener('lostpointercapture', release);
+  })();
+  bindTouchTap('t-bagel', () => { queuedBagel = true; });
+  bindTouchTap('t-laser', () => { queuedLaser = true; });
+
+  // =========================================================================
+  // LEVEL DATA (4150px wide ~ 4.3 screens)
+  // =========================================================================
+  const LEVEL_W = 4150;
+  const GROUND_Y = 448;
+  const GRAVITY = 1580;
+
+  // Ground segments (with 3 fun gaps to jump over) + floating ledges + spacious Final Boss Arena
+  const PLATFORMS = [
+    // Ground 1 (Start zone)
+    { x: 0, y: GROUND_Y, w: 920, h: 120, type: 'ground' },
+    // Gap 1: 920 -> 1060 (140px)
+    { x: 1060, y: GROUND_Y, w: 780, h: 120, type: 'ground' },
+    // Gap 2: 1840 -> 2010 (170px, with a floating helper ledge above)
+    { x: 2010, y: GROUND_Y, w: 690, h: 120, type: 'ground' },
+    // Gap 3: 2700 -> 2850 (150px)
+    // Spacious Final Boss Arena + Victory Runway!
+    { x: 2850, y: GROUND_Y, w: 1300, h: 120, type: 'ground' },
+
+    // Floating Ledges
+    { x: 310, y: 340, w: 180, h: 28, type: 'ledge' },
+    { x: 560, y: 265, w: 190, h: 28, type: 'ledge' },
+    { x: 1180, y: 335, w: 210, h: 28, type: 'ledge' },
+    { x: 1480, y: 255, w: 200, h: 28, type: 'ledge' },
+    { x: 1855, y: 350, w: 140, h: 26, type: 'ledge' }, // Over Gap 2!
+    { x: 2180, y: 320, w: 220, h: 28, type: 'ledge' },
+    { x: 2470, y: 240, w: 180, h: 28, type: 'ledge' },
+
+    // Boss Arena Elevated Platforms (left & right high ground!)
+    { x: 3110, y: 330, w: 170, h: 28, type: 'ledge' },
+    { x: 3460, y: 330, w: 170, h: 28, type: 'ledge' }
+  ];
+
+  const SIGNPOSTS = [
+    { x: 170, y: GROUND_Y, text: 'DELI WAY →' },
+    { x: 870, y: GROUND_Y, text: 'JUMP!' },
+    { x: 1790, y: GROUND_Y, text: 'BIG GAP!' },
+    { x: 2930, y: GROUND_Y, text: 'MORTY AHEAD!' },
+    { x: 3770, y: GROUND_Y, text: 'GOAL!' }
+  ];
+
+  const GOAL = { x: 3920, y: GROUND_Y, poleH: 250 };
+
+  const INITIAL_ENEMIES = [
+    { type: 'goon',         x: 640,  y: GROUND_Y - 56, minX: 480,  maxX: 860 },
+    { type: 'robot',        x: 1260, y: 335 - 52,      minX: 1185, maxX: 1360 },
+    { type: 'goon',         x: 1580, y: GROUND_Y - 56, minX: 1320, maxX: 1780 },
+    { type: 'robot',        x: 2250, y: 320 - 52,      minX: 2185, maxX: 2370 },
+    { type: 'goon',         x: 2460, y: GROUND_Y - 56, minX: 2060, maxX: 2640 },
+    { type: 'bagelTrasher', x: 3560, y: GROUND_Y - 66, minX: 3500, maxX: 3640 }
+  ];
+
+  const INITIAL_COINS = [
+    { x: 360, y: 300 }, { x: 410, y: 300 }, { x: 460, y: 300 },
+    { x: 620, y: 225 }, { x: 680, y: 225 },
+    { x: 990, y: 365 },
+    { x: 1250, y: 295 }, { x: 1320, y: 295 },
+    { x: 1545, y: 215 }, { x: 1615, y: 215 },
+    { x: 1925, y: 308 },
+    { x: 2255, y: 280 }, { x: 2325, y: 280 },
+    { x: 2530, y: 200 }, { x: 2590, y: 200 },
+    { x: 2775, y: 365 },
+    { x: 3165, y: 290 }, { x: 3225, y: 290 },
+    { x: 3515, y: 290 }, { x: 3575, y: 290 }
+  ];
+
+  // =========================================================================
+  // GAME STATE
+  // =========================================================================
+  let gameState = 'start'; // 'start' | 'playing' | 'paused' | 'win' | 'lose'
+  let time = 0;
+  let runTime = 0;
+  let score = 0;
+  let scorePop = 0;
+  let enemiesDefeated = 0;
+  let hitstopTimer = 0;
+
+  let cameraX = 0;
+  let satScreenX = W * 0.65;
+  let skyUfo = null;
+  let skyUfoTimer = 3.5;
+  let shakeTime = 0;
+  let shakeMag = 0;
+
+  let kel = null;
+  let enemies = [];
+  let bagels = [];
+  let particles = [];
+  let floatingTexts = [];
+  let ashPiles = [];
+  let coins = [];
+  let confetti = [];
+  let fireworks = [];
+  let fireworkTimer = 0;
+  let activeLaser = null;
+  let flagDrop = 0;
+  let screenTimerId = null;
+
+  // Final Boss (Morty) arena state
+  const GOAL_BARRIER_X = 3815;
+  let mortyAlive = true;
+  let needsStartRender = true;
+  let bossIntroShown = false;
+  let bossBannerTimer = 0;
+  let bossProjectiles = [];
+  let barrierPopCooldown = 0;
+
+  function isMortyAlive() {
+    return mortyAlive;
+  }
+
+  function onMortyDefeated() {
+    mortyAlive = false;
+    bgm.setMode('main');
+    bossProjectiles = [];
+    spawnBurstParticles(GOAL_BARRIER_X, GROUND_Y - 50, 20, 'star');
+    spawnFloatingText(GOAL_BARRIER_X, GROUND_Y - 105, 'PATH CLEAR!', '#2ed573', 24, true);
+  }
+
+  const LASER_COOLDOWN_MAX = 5.0;
+  let laserCooldown = 0;
+  let laserWasCharging = false;
+
+  function triggerShake(mag, duration) {
+    shakeMag = Math.max(shakeMag, mag);
+    shakeTime = Math.max(shakeTime, duration);
+  }
+
+  function addScore(pts, x, y, label) {
+    score += pts;
+    scorePop = 1.0;
+    if (label) {
+      spawnFloatingText(x, y, label, '#ffe135', 28);
+    }
+  }
+
+  function spawnFloatingText(x, y, text, color = '#ffe135', size = 28, burst = true) {
+    floatingTexts.push({
+      x, y,
+      vx: (Math.random() - 0.5) * 35,
+      vy: -95,
+      text,
+      color,
+      size,
+      life: 1.05,
+      maxLife: 1.05,
+      rot: (Math.random() - 0.5) * 0.25,
+      burst
+    });
+  }
+
+  const MAX_PARTICLES = 220;
+
+  function spawnBurstParticles(x, y, count, type) {
+    for (let i = 0; i < count; i++) {
+      if (particles.length >= MAX_PARTICLES) break;
+      const ang = Math.random() * Math.PI * 2;
+      const spd = 90 + Math.random() * 290;
+      if (type === 'bagel') {
+        const sub = Math.random();
+        let kind = 'cream';
+        if (sub < 0.42) kind = 'sesame';
+        else if (sub < 0.65) kind = 'poppy';
+        particles.push({
+          x, y,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd - 120,
+          size: kind === 'cream' ? (6 + Math.random() * 8) : (3 + Math.random() * 3),
+          rot: Math.random() * 6.28,
+          vrot: (Math.random() - 0.5) * 14,
+          life: 0.55 + Math.random() * 0.4,
+          maxLife: 0.95,
+          kind,
+          gravity: 720
+        });
+      } else if (type === 'laser') {
+        particles.push({
+          x: x + (Math.random() - 0.5) * 50,
+          y: y + (Math.random() - 0.5) * 20,
+          vx: Math.cos(ang) * (spd * 1.1),
+          vy: Math.sin(ang) * spd - 160,
+          size: 4 + Math.random() * 7,
+          rot: Math.random() * 6.28,
+          vrot: (Math.random() - 0.5) * 10,
+          life: 0.45 + Math.random() * 0.35,
+          maxLife: 0.8,
+          kind: Math.random() < 0.6 ? 'cyanSpark' : 'smoke',
+          gravity: 220
+        });
+      } else if (type === 'dust') {
+        particles.push({
+          x: x + (Math.random() - 0.5) * 18,
+          y,
+          vx: (Math.random() - 0.5) * 90,
+          vy: -25 - Math.random() * 55,
+          size: 6 + Math.random() * 6,
+          rot: 0, vrot: 0,
+          life: 0.32 + Math.random() * 0.16,
+          maxLife: 0.48,
+          kind: 'dust',
+          gravity: -40
+        });
+      } else if (type === 'star') {
+        particles.push({
+          x, y,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd - 100,
+          size: 8 + Math.random() * 6,
+          rot: Math.random() * 6.28,
+          vrot: (Math.random() - 0.5) * 12,
+          life: 0.5 + Math.random() * 0.3,
+          maxLife: 0.8,
+          kind: 'star',
+          gravity: 480
+        });
+      }
+    }
+  }
+
+  function resetLevel() {
+    runTime = 0;
+    score = 0;
+    scorePop = 0;
+    enemiesDefeated = 0;
+    hitstopTimer = 0;
+    cameraX = 0;
+    skyUfo = null;
+    skyUfoTimer = 3.5 + Math.random() * 4;
+    shakeTime = 0;
+    shakeMag = 0;
+    laserCooldown = 0;
+    laserWasCharging = false;
+    activeLaser = null;
+    flagDrop = 0;
+    if (screenTimerId) {
+      clearTimeout(screenTimerId);
+      screenTimerId = null;
+    }
+    clearInputs();
+    mortyAlive = true;
+    needsStartRender = true;
+    bossIntroShown = false;
+    bossBannerTimer = 0;
+    bossProjectiles = [];
+    barrierPopCooldown = 0;
+    bgm.setMode('main');
+    bagels = [];
+    particles = [];
+    floatingTexts = [];
+    ashPiles = [];
+    confetti = [];
+    fireworks = [];
+    fireworkTimer = 0;
+
+    kel = {
+      x: 110,
+      y: GROUND_Y - 62,
+      w: 40,
+      h: 62,
+      vx: 0,
+      vy: 0,
+      facing: 1,
+      onGround: false,
+      coyoteTimer: 0,
+      lives: 3,
+      invulnTimer: 0,
+      hurtTimer: 0,
+      throwTimer: 0,
+      throwCooldown: 0,
+      detonateTimer: 0,
+      scaleX: 1,
+      scaleY: 1,
+      runCycle: 0,
+      safeX: 110,
+      safeY: GROUND_Y - 62
+    };
+
+    enemies = INITIAL_ENEMIES.map((e, i) => ({
+      id: i,
+      type: e.type,
+      x: e.x,
+      y: e.y,
+      w: e.type === 'robot' ? 44 : 42,
+      h: e.type === 'bagelTrasher' ? 66 : (e.type === 'goon' ? 56 : 52),
+      vx: (i % 2 === 0 ? 1 : -1) * (e.type === 'bagelTrasher' ? 48 : (e.type === 'goon' ? 78 : 105)),
+      vy: 0,
+      minX: e.minX,
+      maxX: e.maxX,
+      facing: e.type === 'bagelTrasher' ? -1 : (i % 2 === 0 ? 1 : -1),
+      state: 'patrol', // 'patrol' | 'launched' | 'dead'
+      hp: e.type === 'bagelTrasher' ? 3 : 1,
+      maxHp: e.type === 'bagelTrasher' ? 3 : 1,
+      hurtFlash: 0,
+      bulgeTimer: 0,
+      baseY: e.y,
+      bossPhase: 'fidget', // 'fidget' | 'hop' | 'windup' | 'recover'
+      phaseTimer: 0.75,
+      hopsLeft: 0,
+      anim: Math.random() * 10,
+      rot: 0,
+      vrot: 0
+    }));
+
+    coins = INITIAL_COINS.map(c => ({
+      x: c.x,
+      y: c.y,
+      collected: false,
+      bob: Math.random() * 6.28
+    }));
+  }
+
+  function startGame() {
+    sfx.unlock();
+    try {
+      const isSmartphone = window.matchMedia && window.matchMedia('(pointer: coarse) and (max-width: 600px)').matches;
+      if (isSmartphone && screen.orientation && screen.orientation.lock) {
+        const res = screen.orientation.lock('landscape');
+        if (res && res.catch) res.catch(() => {});
+      }
+    } catch (_) {}
+    resetLevel();
+    gameState = 'playing';
+    document.body.classList.add('playing');
+    screenStart.classList.add('hidden');
+    screenPause.classList.add('hidden');
+    screenWin.classList.add('hidden');
+    screenLose.classList.add('hidden');
+    bgm.stop();
+    bgm.start(true);
+  }
+
+  function togglePause() {
+    if (gameState === 'playing') {
+      gameState = 'paused';
+      clearInputs();
+      document.body.classList.remove('playing');
+      screenPause.classList.remove('hidden');
+      bgm.stop();
+    } else if (gameState === 'paused') {
+      gameState = 'playing';
+      document.body.classList.add('playing');
+      screenPause.classList.add('hidden');
+      bgm.start();
+    }
+  }
+
+  btnPlay.addEventListener('click', startGame);
+  btnPause.addEventListener('click', () => {
+    sfx.unlock();
+    togglePause();
+  });
+  btnResume.addEventListener('click', () => {
+    sfx.unlock();
+    togglePause();
+  });
+  btnPauseRestart.addEventListener('click', startGame);
+  btnRestart.addEventListener('click', startGame);
+  btnWinRestart.addEventListener('click', startGame);
+  btnLoseRestart.addEventListener('click', startGame);
+  btnMusic.addEventListener('click', () => {
+    sfx.unlock();
+    bgm.toggle();
+  });
+  btnMute.addEventListener('click', () => {
+    sfx.unlock();
+    sfx.toggleMute();
+  });
+
+  // =========================================================================
+  // ABILITIES: BAGEL THROW & ORBITAL SPACE LASER
+  // =========================================================================
+  function fireBagel() {
+    if (kel.throwCooldown > 0 || kel.hurtTimer > 0) return;
+    kel.throwCooldown = 0.30;
+    kel.throwTimer = 0.24;
+    kel.scaleX = 1.25;
+    kel.scaleY = 0.82;
+    sfx.throwBagel();
+
+    const dir = kel.facing;
+    bagels.push({
+      x: kel.x + kel.w / 2 + dir * 24,
+      y: kel.y + kel.h * 0.44,
+      vx: dir * 610,
+      vy: -35,
+      r: 22,
+      rot: 0,
+      life: 1.45,
+      dir
+    });
+  }
+
+  function triggerOrbitalLaser() {
+    if (laserCooldown > 0 || activeLaser || kel.hurtTimer > 0) return;
+
+    // Find nearest LIVING enemy on screen (never target burnt/defeated enemies!)
+    const kelCX = kel.x + kel.w / 2;
+    let best = null;
+    let bestDist = Infinity;
+
+    for (const en of enemies) {
+      if (en.state !== 'patrol' || en.hp <= 0) continue;
+      const enCX = en.x + en.w / 2;
+      const dx = enCX - kelCX;
+      const onScreen = enCX > cameraX - 20 && enCX < cameraX + W + 140;
+      if (!onScreen) continue;
+      const ahead = Math.sign(dx) === kel.facing || Math.abs(dx) < 80;
+      const scoreDist = Math.abs(dx) + (ahead ? 0 : 600);
+      if (scoreDist < bestDist) {
+        bestDist = scoreDist;
+        best = en;
+      }
+    }
+
+    // Don't fire at empty space or burnt ash piles — save the cooldown!
+    if (!best) {
+      spawnFloatingText(kelCX, kel.y - 24, 'NO TARGET!', '#ffe135', 18, false);
+      return;
+    }
+
+    laserCooldown = LASER_COOLDOWN_MAX;
+    laserWasCharging = true;
+    kel.detonateTimer = 0.55;
+    kel.scaleX = 0.85;
+    kel.scaleY = 1.2;
+    sfx.laserLock();
+
+    const targetX = Math.max(40, Math.min(LEVEL_W - 40, best.x + best.w / 2));
+    const targetY = best.y + best.h * 0.5;
+
+    best.bulgeTimer = 0.9;
+    spawnFloatingText(best.x + best.w / 2, best.y - 16, 'UH OH!', '#ffffff', 20, false);
+    spawnFloatingText(kelCX, kel.y - 24, 'CLICK!', '#ff4757', 22, false);
+
+    activeLaser = {
+      phase: 'lock', // 'lock' -> 'fire'
+      timer: 0.44,
+      targetEnemy: best,
+      x: targetX,
+      y: targetY,
+      groundY: findGroundBelow(targetX, targetY),
+      width: 0
+    };
+  }
+
+  function findGroundBelow(x, startY) {
+    let bestY = GROUND_Y;
+    for (const p of PLATFORMS) {
+      if (x >= p.x && x <= p.x + p.w && p.y >= startY - 10) {
+        if (p.y < bestY) bestY = p.y;
+      }
+    }
+    return bestY;
+  }
+
+  function damageKel(fromPit = false) {
+    if (!fromPit && (kel.invulnTimer > 0 || kel.hurtTimer > 0)) return;
+
+    kel.lives--;
+    sfx.hurt();
+    triggerShake(11, 0.35);
+    spawnBurstParticles(kel.x + kel.w / 2, kel.y + kel.h / 2, 12, 'star');
+    spawnFloatingText(kel.x + kel.w / 2, kel.y - 18, 'OY VEY!', '#ff4757', 26, true);
+
+    if (kel.lives <= 0) {
+      kel.hurtTimer = 1.0;
+      gameState = 'lose';
+      clearInputs();
+      document.body.classList.remove('playing');
+      bgm.stop();
+      sfx.gameOver();
+      loseScoreEl.textContent = score;
+      loseBagelsEl.textContent = `${coins.filter(c => c.collected).length}/${INITIAL_COINS.length}`;
+      loseKoEl.textContent = `${enemiesDefeated}/${INITIAL_ENEMIES.length}`;
+      screenTimerId = setTimeout(() => {
+        if (gameState === 'lose') screenLose.classList.remove('hidden');
+      }, 650);
+      return;
+    }
+
+    if (fromPit) {
+      kel.x = kel.safeX;
+      kel.y = kel.safeY - 40;
+      kel.vx = 0;
+      kel.vy = -340;
+      kel.hurtTimer = 0.55;
+      kel.invulnTimer = 2.0;
+    } else {
+      kel.hurtTimer = 0.65;
+      kel.invulnTimer = 2.0;
+      kel.vx = -kel.facing * 260;
+      kel.vy = -420;
+      kel.onGround = false;
+    }
+  }
+
+  function triggerVictory() {
+    if (gameState !== 'playing') return;
+    gameState = 'win';
+    clearInputs();
+    document.body.classList.remove('playing');
+    bgm.stop();
+    sfx.victory();
+
+    // Classic Mario-style Flagpole Height Bonus (scaled to Kel's ~135px max jump height!)
+    const jumpHeight = Math.max(0, GROUND_Y - (kel.y + kel.h));
+    const heightRatio = Math.min(1, jumpHeight / 130);
+    let flagBonus = 200;
+    let flagLabel = '+200';
+    if (heightRatio >= 0.82) {
+      flagBonus = 1000;
+      flagLabel = 'TOP GRAB! +1000';
+    } else if (heightRatio >= 0.52) {
+      flagBonus = 700;
+      flagLabel = 'HIGH GRAB! +700';
+    } else if (heightRatio >= 0.22) {
+      flagBonus = 400;
+      flagLabel = 'NICE JUMP! +400';
+    }
+
+    addScore(flagBonus + kel.lives * 200, GOAL.x, Math.min(GROUND_Y - 70, kel.y - 12), flagLabel);
+    spawnFloatingText(GOAL.x, GOAL.y - GOAL.poleH - 28, 'MAZEL TOV!', '#2ef2ff', 30, true);
+    triggerShake(8, 0.25);
+
+    // Burst confetti
+    const colors = ['#ff4757', '#ffe135', '#2ef2ff', '#2ed573', '#ff7f50', '#c56cf0'];
+    for (let i = 0; i < 90; i++) {
+      confetti.push({
+        x: GOAL.x + (Math.random() - 0.5) * 160,
+        y: GOAL.y - 180 + (Math.random() - 0.5) * 80,
+        vx: (Math.random() - 0.5) * 420,
+        vy: -220 - Math.random() * 340,
+        w: 7 + Math.random() * 7,
+        h: 5 + Math.random() * 5,
+        color: colors[i % colors.length],
+        rot: Math.random() * 6.28,
+        vrot: (Math.random() - 0.5) * 12
+      });
+    }
+
+    const bagelsGot = coins.filter(c => c.collected).length;
+    const mins = Math.floor(runTime / 60);
+    const secs = (runTime % 60).toFixed(1).padStart(4, '0');
+
+    // Calculate Victory Rank (S / A / B / C)
+    const speedPts = runTime <= 35 ? 15 : (runTime <= 50 ? 10 : (runTime <= 70 ? 5 : 0));
+    const rankScore =
+      (bagelsGot / INITIAL_COINS.length) * 35 +
+      (enemiesDefeated / INITIAL_ENEMIES.length) * 30 +
+      kel.lives * 8 +
+      speedPts;
+
+    let rank = { letter: 'C', tag: 'MADE IT!', bg: '#ff9f43' };
+    if (rankScore >= 88) rank = { letter: 'S', tag: 'BAGEL LEGEND', bg: '#ffe135' };
+    else if (rankScore >= 70) rank = { letter: 'A', tag: 'ORBITAL ACE', bg: '#2ef2ff' };
+    else if (rankScore >= 50) rank = { letter: 'B', tag: 'BAGEL BRAWLER', bg: '#2ed573' };
+
+    winRankLetterEl.textContent = rank.letter;
+    winRankTagEl.textContent = rank.tag;
+    winRankStampEl.style.background = rank.bg;
+
+    winScoreEl.textContent = score;
+    winTimeEl.textContent = `${mins}:${secs}`;
+    winBagelsEl.textContent = `${bagelsGot}/${INITIAL_COINS.length}`;
+    winKoEl.textContent = `${enemiesDefeated}/${INITIAL_ENEMIES.length}`;
+    winLivesEl.textContent = kel.lives;
+
+    fireworkTimer = 0.05; // Launch first firework immediately!
+
+    screenTimerId = setTimeout(() => {
+      if (gameState === 'win') screenWin.classList.remove('hidden');
+    }, 2800);
+  }
+
+  // =========================================================================
+  // UPDATE LOOP
+  // =========================================================================
+  function update(dt) {
+    if (gameState === 'paused') {
+      return;
+    }
+
+    time += dt;
+
+    if (hitstopTimer > 0) {
+      hitstopTimer -= dt;
+      return;
+    }
+
+    if (shakeTime > 0) {
+      shakeTime = Math.max(0, shakeTime - dt);
+      if (shakeTime === 0) shakeMag = 0;
+    }
+
+    if (scorePop > 0) scorePop = Math.max(0, scorePop - dt * 4);
+
+    // Laser cooldown
+    if (laserCooldown > 0 && gameState === 'playing') {
+      laserCooldown = Math.max(0, laserCooldown - dt);
+      if (laserCooldown === 0 && laserWasCharging) {
+        laserWasCharging = false;
+        sfx.laserReady();
+        spawnFloatingText(kel.x + kel.w / 2, kel.y - 26, 'LASER READY!', '#2ef2ff', 20, false);
+      }
+    }
+
+    if (bossBannerTimer > 0) bossBannerTimer = Math.max(0, bossBannerTimer - dt);
+    if (barrierPopCooldown > 0) barrierPopCooldown = Math.max(0, barrierPopCooldown - dt);
+
+    if (gameState === 'playing') {
+      runTime += dt;
+      updateKel(dt);
+      updateBagels(dt);
+      updateLaser(dt);
+      updateEnemies(dt);
+      updateBossProjectiles(dt);
+      updateCoins(dt);
+    } else if (gameState === 'win') {
+      flagDrop = Math.min(1, flagDrop + dt * 1.4);
+      // Kel victory hop!
+      kel.vx *= Math.pow(0.85, dt * 60);
+      kel.vy += GRAVITY * dt;
+      kel.y += kel.vy * dt;
+      if (kel.y + kel.h >= GROUND_Y) {
+        kel.y = GROUND_Y - kel.h;
+        kel.vy = -340;
+        kel.scaleX = 0.84;
+        kel.scaleY = 1.22;
+      }
+      kel.scaleX += (1 - kel.scaleX) * Math.min(1, dt * 10);
+      kel.scaleY += (1 - kel.scaleY) * Math.min(1, dt * 10);
+      updateConfetti(dt);
+      updateFireworks(dt);
+      updateEnemies(dt);
+    } else if (gameState === 'lose') {
+      kel.vy += GRAVITY * dt;
+      kel.y += kel.vy * dt;
+      kel.x += kel.vx * dt;
+    }
+
+    updateParticles(dt);
+    updateFloatingTexts(dt);
+    updateAshPiles(dt);
+
+    // Smooth camera follow (locks cleanly onto Morty's Boss Arena during the showdown!)
+    const targetCam = (bossIntroShown && isMortyAlive())
+      ? 2890
+      : Math.max(0, Math.min(LEVEL_W - W, kel.x - W * 0.36));
+    cameraX += (targetCam - cameraX) * Math.min(1, dt * (bossIntroShown && isMortyAlive() ? 5.5 : 8.5));
+
+    // Smoothly glide the orbiting Space Laser satellite into position over target!
+    const targetSatX = activeLaser
+      ? (activeLaser.x - cameraX)
+      : (W * 0.65 + Math.sin(time * 0.7) * 120);
+    satScreenX += (targetSatX - satScreenX) * Math.min(1, dt * (activeLaser ? 16 : 4));
+
+    // Occasional goofy UFO zipping randomly across the sky!
+    updateSkyUfo(dt);
+  }
+
+  function updateSkyUfo(dt) {
+    if (!skyUfo) {
+      skyUfoTimer -= dt;
+      if (skyUfoTimer <= 0) {
+        const fromLeft = Math.random() < 0.5;
+        skyUfo = {
+          x: fromLeft ? -60 : W + 60,
+          y: 125 + Math.random() * 75,
+          vx: (fromLeft ? 1 : -1) * (145 + Math.random() * 125),
+          vy: (Math.random() - 0.5) * 35,
+          wobbleFreq: 3.2 + Math.random() * 3.5,
+          wobbleAmp: 22 + Math.random() * 28,
+          swoopTimer: 1.6 + Math.random() * 2.2,
+          swoopingUp: false,
+          hit: false,
+          rot: 0,
+          vrot: 0,
+          scale: 0.85 + Math.random() * 0.22,
+          age: 0
+        };
+      }
+      return;
+    }
+
+    skyUfo.age += dt;
+    if (skyUfo.hit) {
+      skyUfo.x += skyUfo.vx * dt;
+      skyUfo.y += skyUfo.vy * dt;
+      skyUfo.rot += skyUfo.vrot * dt;
+      if (chancePer60(0.6, dt)) {
+        spawnBurstParticles(cameraX + skyUfo.x, skyUfo.y, 1, 'star');
+      }
+      if (skyUfo.y < -80 || skyUfo.x < -120 || skyUfo.x > W + 120) {
+        skyUfo = null;
+        skyUfoTimer = 6.5 + Math.random() * 6.0;
+      }
+      return;
+    }
+
+    skyUfo.swoopTimer -= dt;
+    if (skyUfo.swoopTimer <= 0 && !skyUfo.swoopingUp) {
+      // Randomly either zip off the top of the screen or change speed/altitude!
+      if (Math.random() < 0.48) {
+        skyUfo.swoopingUp = true;
+        skyUfo.vy = -210 - Math.random() * 90;
+        skyUfo.vx *= 1.35;
+      } else {
+        skyUfo.vy = (Math.random() - 0.5) * 90;
+        skyUfo.swoopTimer = 1.6 + Math.random() * 1.5;
+      }
+    }
+
+    skyUfo.x += skyUfo.vx * dt;
+    skyUfo.y += (skyUfo.vy + Math.sin(skyUfo.age * skyUfo.wobbleFreq) * skyUfo.wobbleAmp) * dt;
+    if (!skyUfo.swoopingUp) {
+      skyUfo.y = Math.max(96, Math.min(220, skyUfo.y));
+    }
+
+    if (skyUfo.x < -100 || skyUfo.x > W + 100 || skyUfo.y < -60) {
+      skyUfo = null;
+      skyUfoTimer = 5.5 + Math.random() * 6.5;
+    }
+  }
+
+  function updateKel(dt) {
+    if (kel.invulnTimer > 0) kel.invulnTimer = Math.max(0, kel.invulnTimer - dt);
+    if (kel.hurtTimer > 0) kel.hurtTimer = Math.max(0, kel.hurtTimer - dt);
+    if (kel.throwTimer > 0) kel.throwTimer = Math.max(0, kel.throwTimer - dt);
+    if (kel.throwCooldown > 0) kel.throwCooldown = Math.max(0, kel.throwCooldown - dt);
+    if (kel.detonateTimer > 0) kel.detonateTimer = Math.max(0, kel.detonateTimer - dt);
+    if (jumpBufferTimer > 0) jumpBufferTimer = Math.max(0, jumpBufferTimer - dt);
+
+    // Process queued attacks
+    if (queuedBagel) {
+      queuedBagel = false;
+      fireBagel();
+    }
+    if (queuedLaser) {
+      queuedLaser = false;
+      triggerOrbitalLaser();
+    }
+
+    const left = keys['ArrowLeft'];
+    const right = keys['ArrowRight'];
+
+    const maxSpeed = 335;
+    const accel = kel.onGround ? 2300 : 1450;
+    const friction = kel.onGround ? 1950 : 280;
+
+    if (kel.hurtTimer <= 0) {
+      if (left && !right) {
+        if (kel.vx > 80 && kel.onGround && chancePer60(0.35, dt)) {
+          spawnBurstParticles(kel.x + kel.w / 2, kel.y + kel.h, 1, 'dust');
+        }
+        kel.vx = Math.max(-maxSpeed, kel.vx - accel * dt);
+        kel.facing = -1;
+      } else if (right && !left) {
+        if (kel.vx < -80 && kel.onGround && chancePer60(0.35, dt)) {
+          spawnBurstParticles(kel.x + kel.w / 2, kel.y + kel.h, 1, 'dust');
+        }
+        kel.vx = Math.min(maxSpeed, kel.vx + accel * dt);
+        kel.facing = 1;
+      } else {
+        if (Math.abs(kel.vx) <= friction * dt) kel.vx = 0;
+        else kel.vx -= Math.sign(kel.vx) * friction * dt;
+      }
+    }
+
+    // Coyote time & jump
+    if (kel.onGround) kel.coyoteTimer = 0.11;
+    else kel.coyoteTimer = Math.max(0, kel.coyoteTimer - dt);
+
+    if (jumpBufferTimer > 0 && kel.coyoteTimer > 0 && kel.hurtTimer <= 0) {
+      kel.vy = -660;
+      kel.onGround = false;
+      kel.coyoteTimer = 0;
+      jumpBufferTimer = 0;
+      kel.scaleX = 0.76;
+      kel.scaleY = 1.32;
+      sfx.jump();
+      spawnBurstParticles(kel.x + kel.w / 2, kel.y + kel.h, 6, 'dust');
+    }
+
+    // Variable jump height when releasing jump early
+    const jumpHeld = keys['Space'] || keys['ArrowUp'];
+    if (!jumpHeld && kel.vy < -240) {
+      kel.vy += GRAVITY * 0.9 * dt;
+    }
+
+    // Gravity
+    kel.vy = Math.min(980, kel.vy + GRAVITY * dt);
+
+    // Move X + clamp world (and keep Kel inside the locked Boss Arena during Vs. Morty!)
+    kel.x += kel.vx * dt;
+    const minX = (bossIntroShown && isMortyAlive()) ? 2856 : 8;
+    kel.x = Math.max(minX, Math.min(LEVEL_W - kel.w - 8, kel.x));
+
+    // Trigger dramatic "VS. MORTY!" Boss Intro & fast Hora circle-dance boss theme once landed past the last gap!
+    if (!bossIntroShown && kel.x >= 2860 && kel.onGround && isMortyAlive()) {
+      bossIntroShown = true;
+      bossBannerTimer = 1.65;
+      bgm.setMode('boss');
+      triggerShake(6, 0.25);
+    }
+
+    // Velvet-rope Goal Barrier while Morty is still standing!
+    if (isMortyAlive() && kel.x + kel.w > GOAL_BARRIER_X) {
+      kel.x = GOAL_BARRIER_X - kel.w;
+      kel.vx = -210;
+      if (barrierPopCooldown <= 0) {
+        barrierPopCooldown = 0.85;
+        sfx.jump();
+        spawnFloatingText(GOAL_BARRIER_X - 20, kel.y - 20, 'KO MORTY FIRST!', '#ff4757', 20, false);
+      }
+    }
+
+    // Move Y + platform collisions
+    const prevBottom = kel.y + kel.h;
+    kel.y += kel.vy * dt;
+    const wasOnGround = kel.onGround;
+    kel.onGround = false;
+
+    for (const p of PLATFORMS) {
+      const horizOverlap = kel.x + kel.w - 4 > p.x && kel.x + 4 < p.x + p.w;
+      if (!horizOverlap) continue;
+
+      if (p.type === 'ledge') {
+        // One-way pass-through from below
+        if (kel.vy >= 0 && prevBottom <= p.y + 10 && kel.y + kel.h >= p.y) {
+          kel.y = p.y - kel.h;
+          kel.vy = 0;
+          kel.onGround = true;
+        }
+      } else {
+        // Solid ground
+        if (kel.vy >= 0 && prevBottom <= p.y + 16 && kel.y + kel.h >= p.y) {
+          kel.y = p.y - kel.h;
+          kel.vy = 0;
+          kel.onGround = true;
+          // Save safe respawn point on solid ground away from edges
+          if (kel.x > p.x + 26 && kel.x + kel.w < p.x + p.w - 26) {
+            kel.safeX = kel.x;
+            kel.safeY = p.y - kel.h;
+          }
+        }
+      }
+    }
+
+    // Landing squash
+    if (!wasOnGround && kel.onGround) {
+      kel.scaleX = 1.28;
+      kel.scaleY = 0.74;
+      spawnBurstParticles(kel.x + kel.w / 2, kel.y + kel.h, 5, 'dust');
+    }
+
+    // Spring squash & stretch back to (1, 1)
+    kel.scaleX += (1 - kel.scaleX) * Math.min(1, dt * 13);
+    kel.scaleY += (1 - kel.scaleY) * Math.min(1, dt * 13);
+
+    // Run cycle
+    if (kel.onGround && Math.abs(kel.vx) > 20) {
+      kel.runCycle += Math.abs(kel.vx) * dt * 0.045;
+    } else if (kel.onGround) {
+      kel.runCycle = 0;
+    }
+
+    // Fell into a pit
+    if (kel.y > H + 90) {
+      damageKel(true);
+    }
+
+    // Goal check
+    if (kel.x + kel.w >= GOAL.x - 14 && kel.x <= GOAL.x + 36) {
+      triggerVictory();
+    }
+  }
+
+  function updateBagels(dt) {
+    for (let i = bagels.length - 1; i >= 0; i--) {
+      const b = bagels[i];
+      b.x += b.vx * dt;
+      b.y += b.vy * dt;
+      b.vy += 120 * dt; // Slight cartoon arc
+      b.rot += b.dir * 16 * dt;
+      b.life -= dt;
+
+      let remove = b.life <= 0 || b.x < cameraX - 100 || b.x > cameraX + W + 100 || b.y > H + 40;
+
+      // Check enemy proximity for bulging eyes + collision!
+      for (const en of enemies) {
+        if (en.state !== 'patrol') continue;
+        const dx = (en.x + en.w / 2) - b.x;
+        const dy = (en.y + en.h / 2) - b.y;
+        // Bulging eyes right before impact!
+        if (Math.sign(dx) === b.dir && Math.abs(dx) < 175 && Math.abs(dy) < 75) {
+          en.bulgeTimer = Math.max(en.bulgeTimer, 0.35);
+        }
+        // Hit check
+        if (
+          b.x + b.r > en.x &&
+          b.x - b.r < en.x + en.w &&
+          b.y + b.r > en.y &&
+          b.y - b.r < en.y + en.h
+        ) {
+          schmearEnemy(en, b.dir);
+          remove = true;
+          break;
+        }
+      }
+
+      // Easter egg: Shoot the flying alien UFO with a bagel for +500 & instant Laser recharge!
+      if (!remove && skyUfo && !skyUfo.hit) {
+        const ufoWorldX = cameraX + skyUfo.x;
+        const dx = b.x - ufoWorldX;
+        const dy = b.y - skyUfo.y;
+        const hitR = b.r + 30 * skyUfo.scale;
+        if (dx * dx + dy * dy < hitR * hitR) {
+          remove = true;
+          skyUfo.hit = true;
+          skyUfo.vx = b.dir * 260;
+          skyUfo.vy = -310;
+          skyUfo.vrot = b.dir * 16;
+          laserCooldown = 0;
+          laserWasCharging = false;
+          sfx.schmear();
+          sfx.laserReady();
+          triggerShake(7, 0.2);
+          spawnBurstParticles(ufoWorldX, skyUfo.y, 16, 'star');
+          addScore(500, ufoWorldX, skyUfo.y - 16, 'BEAM ME UP! +500');
+        }
+      }
+
+      if (remove) {
+        spawnBurstParticles(b.x, b.y, 18, 'bagel');
+        bagels.splice(i, 1);
+      }
+    }
+  }
+
+  function schmearEnemy(en, dir) {
+    // Brief post-hit invulnerability on Morty so you can't insta-spam 3 bagels in 1 second!
+    if (en.type === 'bagelTrasher' && en.hurtFlash > 0) {
+      spawnBurstParticles(en.x + en.w / 2, en.y + en.h / 2, 10, 'bagel');
+      return;
+    }
+
+    en.hp--;
+    hitstopTimer = 0.045;
+    sfx.schmear();
+    triggerShake(9, 0.24);
+    spawnBurstParticles(en.x + en.w / 2, en.y + en.h / 2, 24, 'bagel');
+
+    if (en.hp > 0) {
+      // Morty survives hit — panicked flash, little recoil hop, and immediately ramps up!
+      en.hurtFlash = 0.65;
+      en.bulgeTimer = 0.9;
+      en.x = Math.max(en.minX, Math.min(en.maxX - en.w, en.x + dir * 24));
+      if (en.type === 'bagelTrasher') {
+        en.vy = -260;
+        en.bossPhase = 'fidget';
+        en.phaseTimer = 0.55;
+      } else {
+        en.vx = Math.sign(en.vx || dir) * Math.min(210, Math.abs(en.vx) * 1.45);
+      }
+      spawnFloatingText(en.x + en.w / 2, en.y - 22, 'AW JEEZ!', '#ffe135', 24, true);
+      return;
+    }
+
+    en.state = 'launched';
+    en.vx = dir * 560;
+    en.vy = -490;
+    en.vrot = dir * 18;
+    enemiesDefeated++;
+    const pop = en.type === 'bagelTrasher'
+      ? 'I HATE BAGELS!!'
+      : (Math.random() < 0.72 ? 'SCHMEARED!' : 'POW!');
+    addScore(en.type === 'bagelTrasher' ? 500 : 250, en.x + en.w / 2, en.y - 10, pop);
+    if (en.type === 'bagelTrasher') onMortyDefeated();
+  }
+
+  function updateLaser(dt) {
+    if (!activeLaser) return;
+    const L = activeLaser;
+    L.timer -= dt;
+
+    if (L.phase === 'lock') {
+      // Track enemy during lock-on
+      if (L.targetEnemy && L.targetEnemy.state === 'patrol') {
+        L.x = L.targetEnemy.x + L.targetEnemy.w / 2;
+        L.y = L.targetEnemy.y + L.targetEnemy.h / 2;
+        L.groundY = findGroundBelow(L.x, L.targetEnemy.y + L.targetEnemy.h - 4);
+        L.targetEnemy.bulgeTimer = 0.5;
+      }
+      if (L.timer <= 0) {
+        // FIRE THE ORBITAL SPACE LASER!
+        L.phase = 'fire';
+        L.timer = 0.56;
+        L.width = 96;
+        sfx.laserBlast();
+        triggerShake(18, 0.48);
+        hitstopTimer = 0.05;
+        spawnBurstParticles(L.x, L.groundY - 8, 34, 'laser');
+
+        // Vaporize any patrolling enemy caught in the beam
+        let hitAny = false;
+        for (const en of enemies) {
+          if (en.state !== 'patrol') continue;
+          const enCX = en.x + en.w / 2;
+          if (Math.abs(enCX - L.x) < 76) {
+            hitAny = true;
+            en.hp--;
+            spawnBurstParticles(enCX, en.y + en.h / 2, 20, 'laser');
+            if (en.hp > 0) {
+              // Boss takes 1 hit from the laser and survives in panic!
+              en.hurtFlash = 0.55;
+              en.bulgeTimer = 1.0;
+              if (en.type === 'bagelTrasher') {
+                en.vy = -260;
+                en.bossPhase = 'fidget';
+                en.phaseTimer = 0.55;
+              } else {
+                en.vx = Math.sign(en.vx || 1) * Math.min(210, Math.abs(en.vx) * 1.45);
+              }
+              spawnFloatingText(enCX, en.y - 22, 'AW JEEZ!', '#2ef2ff', 24, true);
+            } else {
+              en.state = 'dead';
+              enemiesDefeated++;
+              ashPiles.push({
+                x: enCX,
+                y: en.type === 'bagelTrasher' ? L.groundY : (en.y + en.h),
+                life: 7.5,
+                blinkTimer: 0.9 + Math.random() * 1.2,
+                blinking: 0
+              });
+              const laserPop = en.type === 'bagelTrasher' ? 'I HATE BAGELS!!' : 'ZAP!';
+              addScore(en.type === 'bagelTrasher' ? 600 : 400, enCX, en.y - 14, laserPop);
+              if (en.type === 'bagelTrasher') onMortyDefeated();
+            }
+          }
+        }
+        if (!hitAny) {
+          spawnFloatingText(L.x, L.groundY - 60, 'ZAP!', '#2ef2ff', 30, true);
+        }
+      }
+    } else if (L.phase === 'fire') {
+      // Continuous sparks while beam is active
+      if (chancePer60(0.7, dt)) {
+        spawnBurstParticles(L.x, L.groundY - 6, 2, 'laser');
+      }
+      if (L.timer <= 0) {
+        activeLaser = null;
+      }
+    }
+  }
+
+  function updateEnemies(dt) {
+    for (const en of enemies) {
+      if (en.state === 'dead') continue;
+      en.anim += dt * 7;
+
+      if (en.state === 'launched') {
+        en.x += en.vx * dt;
+        en.y += en.vy * dt;
+        en.vy += 1200 * dt;
+        en.rot += en.vrot * dt;
+        if (en.y > H + 260 || en.x < cameraX - 400 || en.x > cameraX + W + 400) {
+          en.state = 'dead';
+        }
+        continue;
+      }
+
+      if (en.bulgeTimer > 0) {
+        en.bulgeTimer = Math.max(0, en.bulgeTimer - dt);
+      }
+      if (en.hurtFlash > 0) {
+        en.hurtFlash = Math.max(0, en.hurtFlash - dt);
+      }
+
+      // Freeze in terror if laser is locked onto this enemy!
+      const lockedByLaser = activeLaser && activeLaser.phase === 'lock' && activeLaser.targetEnemy === en;
+      if (!lockedByLaser) {
+        if (en.type === 'bagelTrasher') {
+          // MORTY BOSS SHOWDOWN: Anchored on right side, always facing Kel, crisp Hop -> Wind-up -> Dino Toss rhythm!
+          const dirToKel = kel.x + kel.w / 2 >= en.x + en.w / 2 ? 1 : -1;
+          en.facing = dirToKel;
+
+          // Vertical hop gravity
+          if (en.y < en.baseY || en.vy !== 0) {
+            en.vy += 1280 * dt;
+            en.y += en.vy * dt;
+            if (en.y >= en.baseY) {
+              en.y = en.baseY;
+              en.vy = 0;
+            }
+          }
+
+          if (gameState === 'playing' && bossIntroShown) {
+            if (en.bossPhase === 'fidget') {
+              // Small nervous shuffle in his tight right-side zone
+              en.x += en.vx * dt;
+              if (en.x <= en.minX) { en.x = en.minX; en.vx = Math.abs(en.vx); }
+              else if (en.x + en.w >= en.maxX) { en.x = en.maxX - en.w; en.vx = -Math.abs(en.vx); }
+              en.phaseTimer -= dt;
+              if (en.phaseTimer <= 0) {
+                en.bossPhase = 'hop';
+                en.hopsLeft = 4 - en.hp; // 1 hop at 3 HP, 2 hops at 2 HP, 3 rapid hops at 1 HP!
+              }
+            } else if (en.bossPhase === 'hop') {
+              if (en.y >= en.baseY) {
+                if (en.hopsLeft > 0) {
+                  en.vy = en.hp === 1 ? -460 : -390;
+                  en.hopsLeft--;
+                } else {
+                  en.bossPhase = 'windup';
+                  en.phaseTimer = 0.28; // Clear visual telegraph before throwing!
+                  en.bulgeTimer = Math.max(en.bulgeTimer, 0.3);
+                }
+              }
+            } else if (en.bossPhase === 'windup') {
+              en.phaseTimer -= dt;
+              if (en.phaseTimer <= 0) {
+                const spawnDino = (spdMul, vyVal) => {
+                  bossProjectiles.push({
+                    x: en.x + en.w / 2 + dirToKel * 10,
+                    y: en.y + 18,
+                    vx: dirToKel * (235 + Math.random() * 55) * spdMul,
+                    vy: vyVal,
+                    r: 14,
+                    rot: 0,
+                    vrot: dirToKel * (9 + Math.random() * 4),
+                    bounces: 0
+                  });
+                };
+                if (en.hp === 1) {
+                  // Phase 3: Frantic double-dino toss, then catch breath!
+                  spawnDino(0.84, -490);
+                  spawnDino(1.18, -425);
+                  spawnFloatingText(en.x + en.w / 2, en.y - 18, 'DINO STORM!', '#2ed573', 19, false);
+                  en.bossPhase = 'recover';
+                  en.phaseTimer = 1.05;
+                  en.bulgeTimer = 1.0;
+                } else {
+                  const spd = en.hp === 2 ? 1.12 : 0.96;
+                  spawnDino(spd, en.hp === 2 ? -435 : -455);
+                  spawnFloatingText(en.x + en.w / 2, en.y - 16, 'YIKES!', '#fff066', 17, false);
+                  en.bossPhase = 'fidget';
+                  en.phaseTimer = en.hp === 2 ? 0.85 : 1.15;
+                }
+              }
+            } else if (en.bossPhase === 'recover') {
+              // Brief breath-catching window for Kel to land the finishing hit!
+              en.phaseTimer -= dt;
+              if (en.phaseTimer <= 0) {
+                en.bossPhase = 'fidget';
+                en.phaseTimer = 0.6;
+              }
+            }
+          }
+        } else {
+          // Regular enemy platform patrol
+          en.x += en.vx * dt;
+          if (en.x <= en.minX) {
+            en.x = en.minX;
+            en.vx = Math.abs(en.vx);
+            en.facing = 1;
+          } else if (en.x + en.w >= en.maxX) {
+            en.x = en.maxX - en.w;
+            en.vx = -Math.abs(en.vx);
+            en.facing = -1;
+          }
+        }
+      }
+
+      // Player interaction (only while playing)
+      if (gameState === 'playing' && kel.hurtTimer <= 0) {
+        const overlap =
+          kel.x + 4 < en.x + en.w - 4 &&
+          kel.x + kel.w - 4 > en.x + 4 &&
+          kel.y + 4 < en.y + en.h &&
+          kel.y + kel.h > en.y + 4;
+
+        if (overlap) {
+          // Classic Mario stomp from above!
+          if (kel.vy > 40 && kel.y + kel.h - kel.vy * dt <= en.y + 22) {
+            kel.vy = -520;
+            kel.scaleX = 1.24;
+            kel.scaleY = 0.78;
+            sfx.jump();
+            schmearEnemy(en, kel.facing);
+          } else {
+            damageKel(false);
+          }
+        }
+      }
+    }
+  }
+
+  function updateBossProjectiles(dt) {
+    for (let i = bossProjectiles.length - 1; i >= 0; i--) {
+      const p = bossProjectiles[i];
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      p.vy += 940 * dt;
+      p.rot += p.vrot * dt;
+
+      // Bounce along the boss arena floor toward Kel!
+      if (p.vy > 0 && p.y + p.r >= GROUND_Y && p.x >= 2855 && p.x <= LEVEL_W && p.bounces < 4) {
+        p.y = GROUND_Y - p.r;
+        p.vy = -(330 + Math.random() * 75);
+        p.bounces++;
+        spawnBurstParticles(p.x, GROUND_Y, 3, 'dust');
+      }
+
+      let remove = p.y > H + 40 || p.x < cameraX - 80 || p.x > LEVEL_W + 60;
+
+      // Kel's giant bagels bat Morty's dinosaurs out of the air (and burst on impact!)
+      for (let bi = bagels.length - 1; bi >= 0; bi--) {
+        const b = bagels[bi];
+        const dx = b.x - p.x;
+        const dy = b.y - p.y;
+        if (dx * dx + dy * dy < (b.r + p.r) * (b.r + p.r)) {
+          remove = true;
+          spawnBurstParticles(b.x, b.y, 16, 'bagel');
+          spawnBurstParticles(p.x, p.y, 8, 'star');
+          spawnFloatingText(p.x, p.y - 10, 'DENIED!', '#2ef2ff', 18, false);
+          bagels.splice(bi, 1);
+          break;
+        }
+      }
+
+      // Check hit on Kel
+      if (!remove && kel.hurtTimer <= 0) {
+        const cx = kel.x + kel.w / 2;
+        const cy = kel.y + kel.h / 2;
+        const dx = cx - p.x;
+        const dy = cy - p.y;
+        if (dx * dx + dy * dy < 28 * 28) {
+          remove = true;
+          damageKel(false);
+        }
+      }
+
+      if (remove) bossProjectiles.splice(i, 1);
+    }
+  }
+
+  function updateCoins(dt) {
+    for (const c of coins) {
+      if (c.collected) continue;
+      c.bob += dt * 4.5;
+      const dx = (kel.x + kel.w / 2) - c.x;
+      const dy = (kel.y + kel.h / 2) - c.y;
+      if (dx * dx + dy * dy < 34 * 34) {
+        c.collected = true;
+        sfx.pickup();
+        spawnBurstParticles(c.x, c.y, 8, 'star');
+        addScore(100, c.x, c.y - 16, '+100');
+      }
+    }
+  }
+
+  function updateParticles(dt) {
+    for (let i = particles.length - 1; i >= 0; i--) {
+      const p = particles[i];
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      p.vy += p.gravity * dt;
+      p.rot += p.vrot * dt;
+      p.life -= dt;
+      if (p.life <= 0) {
+        particles[i] = particles[particles.length - 1];
+        particles.pop();
+      }
+    }
+  }
+
+  function updateFloatingTexts(dt) {
+    for (let i = floatingTexts.length - 1; i >= 0; i--) {
+      const f = floatingTexts[i];
+      f.x += f.vx * dt;
+      f.y += f.vy * dt;
+      f.vy *= Math.pow(0.93, dt * 60);
+      f.life -= dt;
+      if (f.life <= 0) floatingTexts.splice(i, 1);
+    }
+  }
+
+  function updateAshPiles(dt) {
+    for (let i = ashPiles.length - 1; i >= 0; i--) {
+      const a = ashPiles[i];
+      a.life -= dt;
+      a.blinkTimer -= dt;
+      if (a.blinkTimer <= 0) {
+        a.blinking = 0.14;
+        a.blinkTimer = 1.2 + Math.random() * 1.6;
+      }
+      if (a.blinking > 0) a.blinking = Math.max(0, a.blinking - dt);
+      if (a.life <= 0) {
+        spawnBurstParticles(a.x, a.y - 8, 5, 'dust');
+        ashPiles.splice(i, 1);
+      }
+    }
+  }
+
+  function updateConfetti(dt) {
+    for (let i = confetti.length - 1; i >= 0; i--) {
+      const c = confetti[i];
+      c.x += c.vx * dt;
+      c.y += c.vy * dt;
+      c.vy += 420 * dt;
+      c.vx *= Math.pow(0.985, dt * 60);
+      c.rot += c.vrot * dt;
+      if (c.y > H + 40) confetti.splice(i, 1);
+    }
+  }
+
+  function updateFireworks(dt) {
+    fireworkTimer -= dt;
+    if (fireworkTimer <= 0) {
+      fireworkTimer = 0.42 + Math.random() * 0.35;
+      const colors = ['#ff4757', '#ffe135', '#2ef2ff', '#2ed573', '#ff9ff3', '#ffa502'];
+      fireworks.push({
+        phase: 'rocket',
+        x: cameraX + 120 + Math.random() * (W - 240),
+        y: GROUND_Y - 10,
+        targetY: 85 + Math.random() * 145,
+        vy: -520 - Math.random() * 140,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        sparks: []
+      });
+    }
+
+    for (let i = fireworks.length - 1; i >= 0; i--) {
+      const fw = fireworks[i];
+      if (fw.phase === 'rocket') {
+        fw.y += fw.vy * dt;
+        if (fw.y <= fw.targetY) {
+          fw.phase = 'burst';
+          const count = 16;
+          for (let s = 0; s < count; s++) {
+            const ang = (s / count) * Math.PI * 2 + Math.random() * 0.2;
+            const spd = 95 + Math.random() * 140;
+            fw.sparks.push({
+              x: fw.x,
+              y: fw.y,
+              vx: Math.cos(ang) * spd,
+              vy: Math.sin(ang) * spd,
+              size: 6 + Math.random() * 5,
+              life: 0.75 + Math.random() * 0.35,
+              maxLife: 1.1,
+              rot: Math.random() * 6.28
+            });
+          }
+        }
+      } else {
+        for (let s = fw.sparks.length - 1; s >= 0; s--) {
+          const sp = fw.sparks[s];
+          sp.x += sp.vx * dt;
+          sp.y += sp.vy * dt;
+          sp.vy += 180 * dt;
+          sp.vx *= Math.pow(0.96, dt * 60);
+          sp.rot += 6 * dt;
+          sp.life -= dt;
+          if (sp.life <= 0) fw.sparks.splice(s, 1);
+        }
+        if (fw.sparks.length === 0) fireworks.splice(i, 1);
+      }
+    }
+  }
+
+  // =========================================================================
+  // CARTOON RENDERING HELPERS (Shared across main canvas & title banner)
+  // =========================================================================
+  const SKY_GRADIENT = ctx.createLinearGradient(0, 0, 0, H);
+  SKY_GRADIENT.addColorStop(0, '#2980ff');
+  SKY_GRADIENT.addColorStop(0.55, '#68d2ff');
+  SKY_GRADIENT.addColorStop(1, '#fff3b0');
+
+  function roundRectOn(c, x, y, w, h, r) {
+    c.beginPath();
+    c.moveTo(x + r, y);
+    c.arcTo(x + w, y, x + w, y + h, r);
+    c.arcTo(x + w, y + h, x, y + h, r);
+    c.arcTo(x, y + h, x, y, r);
+    c.arcTo(x, y, x + w, y, r);
+    c.closePath();
+  }
+
+  function roundRect(x, y, w, h, r) {
+    roundRectOn(ctx, x, y, w, h, r);
+  }
+
+  function drawStarburstOn(c, cx, cy, outerR, innerR, points, fill, stroke = '#111') {
+    c.beginPath();
+    for (let i = 0; i < points * 2; i++) {
+      const r = i % 2 === 0 ? outerR : innerR;
+      const a = (i * Math.PI) / points;
+      const px = cx + Math.cos(a) * r;
+      const py = cy + Math.sin(a) * r;
+      if (i === 0) c.moveTo(px, py);
+      else c.lineTo(px, py);
+    }
+    c.closePath();
+    c.fillStyle = fill;
+    c.fill();
+    c.lineWidth = 3;
+    c.strokeStyle = stroke;
+    c.stroke();
+  }
+
+  function drawStarburst(cx, cy, outerR, innerR, points, fill, stroke = '#111') {
+    drawStarburstOn(ctx, cx, cy, outerR, innerR, points, fill, stroke);
+  }
+
+  const BAGEL_SEEDS = [
+    [-13, -8, '#fff9db', 4.5, 2.4, 0.4],
+    [12, -9, '#111', 3, 3, 0],
+    [-14, 7, '#111', 3, 3, 0],
+    [13, 8, '#fff9db', 4.5, 2.4, -0.6],
+    [0, -15, '#fff9db', 4.5, 2.4, 0.1],
+    [1, 15, '#d1ccc0', 5, 3, 0.8],
+    [-8, 13, '#fff9db', 4, 2.2, -0.3],
+    [9, -14, '#d1ccc0', 4.5, 2.8, 0.5]
+  ];
+  const UFO_LIGHT_X = [-16, 0, 16];
+  const DINO_SPIKES = [[-12, -2], [-8, -8], [-2, -12]];
+  const KEL_SCARF_X = [-8, 3];
+  const KEL_HURT_EYE_X = [-3.2, 8.8];
+  const KEL_EYE_X = [-3.2, 8.8];
+  const MORTY_EYE_X = [-1.5, 9.5];
+  const VILLAIN_DIZZY_X = [-5, 6];
+  const TITLE_SPLATS = [[404, 34, 6], [492, 34, 5], [488, 128, 7]];
+
+  function drawBagelShapeOn(c, r, holeColor = '#68d2ff') {
+    // Golden toasted bagel body
+    c.fillStyle = '#e58e26';
+    c.strokeStyle = '#111';
+    c.lineWidth = 4;
+    c.beginPath();
+    c.arc(0, 0, r, 0, Math.PI * 2);
+    c.fill();
+    c.stroke();
+
+    // Lighter crust highlight
+    c.strokeStyle = '#f8c291';
+    c.lineWidth = 5;
+    c.beginPath();
+    c.arc(0, 0, r - 6, -2.3, -0.5);
+    c.stroke();
+
+    // Center bagel hole (supports transparent cutout when holeColor === null)
+    if (holeColor === null) {
+      c.save();
+      c.globalCompositeOperation = 'destination-out';
+      c.beginPath();
+      c.arc(0, 0, r * 0.32, 0, Math.PI * 2);
+      c.fill();
+      c.restore();
+    } else {
+      c.fillStyle = holeColor;
+      c.beginPath();
+      c.arc(0, 0, r * 0.32, 0, Math.PI * 2);
+      c.fill();
+    }
+    c.strokeStyle = '#111';
+    c.lineWidth = 3.5;
+    c.beginPath();
+    c.arc(0, 0, r * 0.32, 0, Math.PI * 2);
+    c.stroke();
+
+    // Everything seasoning (sesame seeds, poppy seeds, garlic flakes!)
+    const scale = r / 22;
+    for (let i = 0; i < BAGEL_SEEDS.length; i++) {
+      const s = BAGEL_SEEDS[i];
+      c.save();
+      c.translate(s[0] * scale, s[1] * scale);
+      c.rotate(s[5]);
+      c.fillStyle = s[2];
+      c.fillRect(-s[3] / 2, -s[4] / 2, s[3], s[4]);
+      c.restore();
+    }
+  }
+
+  // Pre-rendered giant bagel sprite for fast 1-call blitting during gameplay
+  const BAGEL_SPRITE_SIZE = 56;
+  const BAGEL_SPRITE_HALF = BAGEL_SPRITE_SIZE / 2;
+  const bagelSprite = document.createElement('canvas');
+  bagelSprite.width = BAGEL_SPRITE_SIZE * DPR;
+  bagelSprite.height = BAGEL_SPRITE_SIZE * DPR;
+  {
+    const bctx = bagelSprite.getContext('2d');
+    bctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    bctx.lineJoin = 'round';
+    bctx.lineCap = 'round';
+    bctx.translate(BAGEL_SPRITE_HALF, BAGEL_SPRITE_HALF);
+    drawBagelShapeOn(bctx, 22, null);
+  }
+
+  // =========================================================================
+  // RENDER WORLD
+  // =========================================================================
+  function render() {
+    ctx.save();
+    ctx.lineJoin = 'round';
+    ctx.lineCap = 'round';
+
+    // Screen shake offset
+    if (shakeTime > 0) {
+      const ox = (Math.random() - 0.5) * shakeMag * 2;
+      const oy = (Math.random() - 0.5) * shakeMag * 2;
+      ctx.translate(ox, oy);
+    }
+
+    drawBackground();
+
+    // World space
+    ctx.save();
+    ctx.translate(-Math.round(cameraX), 0);
+
+    drawSignposts();
+    drawPlatforms();
+    drawGoalFlag();
+    drawBossBarrier();
+    drawCoins();
+    drawAshPiles();
+    drawEnemies();
+    drawBossProjectiles();
+    drawBagels();
+    drawKel();
+    drawOrbitalLaser();
+    drawParticles();
+    drawFireworks();
+    drawConfetti();
+    drawFloatingTexts();
+
+    ctx.restore();
+
+    // Orbiting Space Laser Satellite drawn below HUD & cleanly over sky/beam!
+    const satY = 98 + Math.sin(time * 2.2) * 4;
+    drawSatellite(satScreenX, satY);
+
+    // Screen-space Cartoon HUD
+    drawHUD();
+
+    ctx.restore();
+  }
+
+  function drawBackground() {
+    // Vibrant Saturday-morning cartoon sky gradient (cached!)
+    ctx.fillStyle = SKY_GRADIENT;
+    ctx.fillRect(0, 0, W, H);
+
+    // Big cheerful cartoon sun with rays
+    const sunX = 115 - cameraX * 0.03;
+    const sunY = 86;
+    ctx.save();
+    ctx.translate(sunX, sunY);
+    ctx.rotate(time * 0.25);
+    drawStarburst(0, 0, 52, 36, 12, '#ffe135', '#111');
+    ctx.restore();
+
+    // Parallax puffy cartoon clouds
+    for (let i = 0; i < 8; i++) {
+      const cx = ((i * 260 - cameraX * 0.18) % (W + 320) + (W + 320)) % (W + 320) - 160;
+      const cy = 92 + (i % 3) * 44;
+      drawCloud(cx, cy, 0.85 + (i % 3) * 0.2);
+    }
+
+    // Occasional goofy alien UFO zipping through the sky!
+    if (skyUfo) {
+      const tilt = skyUfo.hit
+        ? skyUfo.rot
+        : Math.max(-0.32, Math.min(0.32, skyUfo.vx * 0.0007 + (skyUfo.swoopingUp ? -0.18 : 0)));
+      drawUfoOn(ctx, skyUfo.x, skyUfo.y, tilt, skyUfo.scale);
+    }
+
+    // Distant rolling cartoon hills (parallax 0.25 — anchored to world index so hills never swap!)
+    const hillScroll = cameraX * 0.25;
+    const hillBase = Math.floor(hillScroll / 240);
+    const hillOff = hillScroll - hillBase * 240;
+    ctx.fillStyle = '#52d681';
+    ctx.strokeStyle = '#111';
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.moveTo(-20, H);
+    for (let i = -1; i <= 10; i++) {
+      const worldIdx = hillBase + i;
+      const hx = i * 240 - hillOff;
+      ctx.quadraticCurveTo(hx + 120, 290 + (Math.abs(worldIdx) % 2) * 35, hx + 240, 410);
+    }
+    ctx.lineTo(W + 40, H);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Closer whimsical deli skyline (parallax 0.45 — anchored to world index so buildings never jump/swap!)
+    const bScroll = cameraX * 0.45;
+    const bBase = Math.floor(bScroll / 210);
+    const bOff = bScroll - bBase * 210;
+    for (let i = 0; i < 12; i++) {
+      const worldIdx = bBase + i;
+      const bx = i * 210 - bOff - 80;
+      const bh = 95 + ((Math.abs(worldIdx) * 53) % 75);
+      const bw = 96;
+      const by = GROUND_Y - bh + 25;
+      const colIdx = Math.abs(worldIdx) % 3;
+      ctx.fillStyle = colIdx === 0 ? '#ff9ff3' : (colIdx === 1 ? '#feca57' : '#54a0ff');
+      roundRect(bx, by, bw, bh + 80, 10);
+      ctx.fill();
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = '#111';
+      ctx.stroke();
+
+      // Cute windows
+      ctx.fillStyle = '#fff9db';
+      for (let r = 0; r < 2; r++) {
+        for (let c = 0; c < 2; c++) {
+          ctx.fillRect(bx + 16 + c * 36, by + 18 + r * 30, 22, 18);
+          ctx.lineWidth = 2.5;
+          ctx.strokeRect(bx + 16 + c * 36, by + 18 + r * 30, 22, 18);
+        }
+      }
+    }
+  }
+
+  function drawSatellite(x, y, c = ctx, firing = !!activeLaser) {
+    c.save();
+    c.translate(x, y);
+    // Solar panels
+    c.fillStyle = '#2ef2ff';
+    c.strokeStyle = '#111';
+    c.lineWidth = 3;
+    c.fillRect(-44, -9, 28, 18);
+    c.strokeRect(-44, -9, 28, 18);
+    c.fillRect(16, -9, 28, 18);
+    c.strokeRect(16, -9, 28, 18);
+    // Panel grid
+    c.beginPath();
+    c.moveTo(-30, -9); c.lineTo(-30, 9);
+    c.moveTo(30, -9); c.lineTo(30, 9);
+    c.stroke();
+    // Body
+    c.fillStyle = '#dfe4ea';
+    roundRectOn(c, -16, -13, 32, 26, 7);
+    c.fill();
+    c.stroke();
+    // Laser dish pointing down
+    c.fillStyle = firing ? '#ff4757' : '#ffe135';
+    c.beginPath();
+    c.arc(0, 14, 7, 0, Math.PI);
+    c.closePath();
+    c.fill();
+    c.stroke();
+    c.restore();
+  }
+
+  function drawUfoOn(c, x, y, tilt = 0, scale = 1) {
+    c.save();
+    c.translate(x, y);
+    c.scale(scale, scale);
+    c.rotate(tilt);
+
+    // Subtle tractor beam glow underneath
+    c.fillStyle = 'rgba(46, 242, 255, 0.22)';
+    c.beginPath();
+    c.moveTo(-12, 8); c.lineTo(12, 8);
+    c.lineTo(22, 34); c.lineTo(-22, 34);
+    c.closePath();
+    c.fill();
+
+    // Little green alien inside the dome!
+    c.strokeStyle = '#111';
+    c.lineWidth = 2.2;
+    c.beginPath();
+    c.moveTo(-4, -14); c.lineTo(-7, -19);
+    c.moveTo(4, -14);  c.lineTo(7, -19);
+    c.stroke();
+    c.fillStyle = '#7bed9f';
+    c.beginPath();
+    c.arc(-7, -20, 2, 0, Math.PI * 2);
+    c.arc(7, -20, 2, 0, Math.PI * 2);
+    c.fill(); c.stroke();
+    c.beginPath();
+    c.ellipse(0, -10, 7.5, 6.5, 0, 0, Math.PI * 2);
+    c.fill(); c.stroke();
+    c.fillStyle = '#111';
+    c.beginPath();
+    c.ellipse(-2.8, -10.5, 1.8, 2.5, -0.2, 0, Math.PI * 2);
+    c.ellipse(2.8, -10.5, 1.8, 2.5, 0.2, 0, Math.PI * 2);
+    c.fill();
+
+    // Glass dome over alien
+    c.fillStyle = 'rgba(180, 248, 255, 0.42)';
+    c.lineWidth = 2.6;
+    c.beginPath();
+    c.arc(0, -4, 15, Math.PI, Math.PI * 2);
+    c.closePath();
+    c.fill(); c.stroke();
+
+    // Classic purple flying saucer body
+    c.fillStyle = '#a29bfe';
+    c.beginPath();
+    c.ellipse(0, 1, 28, 9, 0, 0, Math.PI * 2);
+    c.fill(); c.stroke();
+
+    // Blinking saucer rim lights!
+    for (let idx = 0; idx < UFO_LIGHT_X.length; idx++) {
+      c.fillStyle = Math.floor(time * 6 + idx) % 2 === 0 ? '#ffe135' : '#2ef2ff';
+      c.beginPath();
+      c.arc(UFO_LIGHT_X[idx], 1, 3.2, 0, Math.PI * 2);
+      c.fill(); c.stroke();
+    }
+    c.restore();
+  }
+
+  function drawCloud(x, y, s) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(s, s);
+    ctx.fillStyle = '#ffffff';
+    ctx.strokeStyle = '#111';
+    ctx.lineWidth = 3.5;
+    ctx.beginPath();
+    ctx.arc(-28, 4, 20, Math.PI * 0.5, Math.PI * 1.5);
+    ctx.arc(-6, -10, 24, Math.PI, Math.PI * 1.88);
+    ctx.arc(22, -4, 21, Math.PI * 1.15, Math.PI * 1.95);
+    ctx.arc(36, 6, 16, Math.PI * 1.5, Math.PI * 0.5);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawPlatforms() {
+    for (const p of PLATFORMS) {
+      if (p.x + p.w < cameraX - 60 || p.x > cameraX + W + 60) continue;
+
+      if (p.type === 'ground') {
+        // Rich cartoon soil body
+        ctx.fillStyle = '#d37b3d';
+        ctx.fillRect(p.x, p.y, p.w, p.h);
+
+        // Cartoon brick / dirt stripes (clipped cleanly inside the platform & culled to camera!)
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(p.x + 2, p.y + 22, p.w - 4, p.h - 22);
+        ctx.clip();
+        ctx.fillStyle = '#b86228';
+        const firstBx = p.x + 12;
+        const minBx = Math.max(firstBx, firstBx + Math.floor((cameraX - 60 - firstBx) / 54) * 54);
+        const maxBx = Math.min(p.x + p.w, cameraX + W + 60);
+        for (let bx = minBx; bx < maxBx; bx += 54) {
+          roundRect(bx, p.y + 34, 34, 16, 5);
+          ctx.fill();
+          roundRect(bx + 22, p.y + 62, 34, 16, 5);
+          ctx.fill();
+        }
+        ctx.restore();
+
+        // Lush bright green grass cap
+        ctx.fillStyle = '#2ed573';
+        ctx.fillRect(p.x, p.y, p.w, 22);
+        // Highlight strip
+        ctx.fillStyle = '#7bed9f';
+        ctx.fillRect(p.x + 4, p.y + 3, p.w - 8, 6);
+
+        // Thick cartoon outlines
+        ctx.strokeStyle = '#111';
+        ctx.lineWidth = 4;
+        ctx.strokeRect(p.x, p.y, p.w, p.h);
+        ctx.beginPath();
+        ctx.moveTo(p.x, p.y + 22);
+        ctx.lineTo(p.x + p.w, p.y + 22);
+        ctx.stroke();
+      } else {
+        // Floating cartoon brick/deli ledge
+        ctx.fillStyle = '#ff9f43';
+        roundRect(p.x, p.y, p.w, p.h, 8);
+        ctx.fill();
+
+        // Top highlight
+        ctx.fillStyle = '#feca57';
+        roundRect(p.x + 4, p.y + 3, p.w - 8, 9, 4);
+        ctx.fill();
+
+        // Brick dividers
+        ctx.strokeStyle = '#111';
+        ctx.lineWidth = 3.5;
+        roundRect(p.x, p.y, p.w, p.h, 8);
+        ctx.stroke();
+        for (let bx = p.x + 38; bx < p.x + p.w - 16; bx += 38) {
+          ctx.beginPath();
+          ctx.moveTo(bx, p.y);
+          ctx.lineTo(bx, p.y + p.h);
+          ctx.stroke();
+        }
+      }
+    }
+  }
+
+  function drawSignposts() {
+    for (const s of SIGNPOSTS) {
+      if (s.x < cameraX - 140 || s.x > cameraX + W + 140) continue;
+      ctx.save();
+      ctx.translate(s.x, s.y);
+      ctx.font = '900 12px "Arial Black", sans-serif';
+      if (!s.boardW) {
+        s.boardW = Math.max(92, Math.ceil(ctx.measureText(s.text).width) + 24);
+      }
+      const boardW = s.boardW;
+      // Wood post
+      ctx.fillStyle = '#8c5523';
+      ctx.strokeStyle = '#111';
+      ctx.lineWidth = 3.5;
+      ctx.fillRect(-6, -64, 12, 64);
+      ctx.strokeRect(-6, -64, 12, 64);
+      // Auto-sized Sign board so text never clips!
+      ctx.fillStyle = '#fff9db';
+      roundRect(-boardW / 2, -86, boardW, 30, 7);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#111';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(s.text, 0, -71);
+      ctx.restore();
+    }
+  }
+
+  function drawBossBarrier() {
+    if (!isMortyAlive()) return;
+    const bx = GOAL_BARRIER_X;
+    if (bx < cameraX - 120 || bx > cameraX + W + 120) return;
+
+    ctx.save();
+    ctx.translate(bx, GROUND_Y);
+
+    // Glowing red force-field stripes going up
+    const pulse = 0.28 + Math.sin(time * 10) * 0.1;
+    ctx.fillStyle = `rgba(255, 71, 87, ${pulse})`;
+    ctx.fillRect(-7, -260, 14, 260);
+
+    // Thick cartoon stanchion post + red velvet warning rope feel
+    ctx.fillStyle = '#ffbe0b';
+    ctx.strokeStyle = '#111';
+    ctx.lineWidth = 3.5;
+    ctx.fillRect(-6, -90, 12, 90);
+    ctx.strokeRect(-6, -90, 12, 90);
+    ctx.beginPath();
+    ctx.arc(0, -96, 10, 0, Math.PI * 2);
+    ctx.fill(); ctx.stroke();
+
+    // Hanging cartoon "KO MORTY!" badge
+    ctx.fillStyle = '#ff4757';
+    roundRect(-48, -148, 96, 30, 8);
+    ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#fff';
+    ctx.font = '900 11px "Arial Black", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('KO MORTY!', 0, -133);
+
+    ctx.restore();
+  }
+
+  function drawDinoOn(c) {
+    c.strokeStyle = '#111';
+    c.lineWidth = 2.6;
+
+    // Yellow dorsal spikes along back/tail
+    c.fillStyle = '#ffe135';
+    for (let i = 0; i < DINO_SPIKES.length; i++) {
+      const sx = DINO_SPIKES[i][0];
+      const sy = DINO_SPIKES[i][1];
+      c.beginPath();
+      c.moveTo(sx - 3, sy + 2);
+      c.lineTo(sx, sy - 4);
+      c.lineTo(sx + 3, sy + 2);
+      c.closePath();
+      c.fill(); c.stroke();
+    }
+
+    // Chubby little green cartoon dinosaur body + tail + snout!
+    c.fillStyle = '#2ed573';
+    c.beginPath();
+    c.moveTo(-15, 4);
+    c.quadraticCurveTo(-8, -4, -3, -9);
+    c.quadraticCurveTo(2, -15, 11, -12);
+    c.quadraticCurveTo(16, -10, 15, -4);
+    c.lineTo(8, -3);
+    c.lineTo(13, 0);
+    c.quadraticCurveTo(9, 5, 5, 8);
+    c.lineTo(5, 13);
+    c.lineTo(0, 13);
+    c.lineTo(0, 9);
+    c.lineTo(-4, 13);
+    c.lineTo(-9, 13);
+    c.lineTo(-8, 7);
+    c.quadraticCurveTo(-13, 7, -15, 4);
+    c.closePath();
+    c.fill(); c.stroke();
+
+    // Lighter lime belly patch
+    c.fillStyle = '#a3f7bf';
+    c.beginPath();
+    c.ellipse(2, 4, 4.5, 5, 0.2, 0, Math.PI * 2);
+    c.fill();
+
+    // Tiny stubby T-Rex arm
+    c.beginPath();
+    c.moveTo(6, 2); c.lineTo(10, 3);
+    c.stroke();
+
+    // Big goofy cartoon dino eye
+    c.fillStyle = '#ffffff';
+    c.lineWidth = 2;
+    c.beginPath();
+    c.arc(6.5, -9, 3.6, 0, Math.PI * 2);
+    c.fill(); c.stroke();
+    c.fillStyle = '#111';
+    c.beginPath();
+    c.arc(7.6, -9, 1.6, 0, Math.PI * 2);
+    c.fill();
+
+    // Tiny white dino tooth!
+    c.fillStyle = '#ffffff';
+    c.beginPath();
+    c.moveTo(11, -4); c.lineTo(13, -4); c.lineTo(12, -1.5);
+    c.closePath();
+    c.fill();
+  }
+
+  function drawBossProjectiles() {
+    for (const p of bossProjectiles) {
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.rot);
+      if (p.vx < 0) ctx.scale(-1, 1);
+      drawDinoOn(ctx);
+      ctx.restore();
+    }
+  }
+
+  function drawGoalFlag() {
+    const gx = GOAL.x;
+    const gy = GOAL.y;
+    ctx.save();
+
+    // Blue-and-white striped base pedestal
+    ctx.fillStyle = '#1e5fd9';
+    ctx.strokeStyle = '#111';
+    ctx.lineWidth = 4;
+    roundRect(gx - 26, gy - 22, 52, 22, 6);
+    ctx.fill();
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(gx - 24, gy - 14, 48, 6);
+    roundRect(gx - 26, gy - 22, 52, 22, 6);
+    ctx.stroke();
+
+    // Pole
+    ctx.fillStyle = '#f1f2f6';
+    ctx.fillRect(gx - 6, gy - GOAL.poleH, 12, GOAL.poleH - 20);
+    ctx.strokeRect(gx - 6, gy - GOAL.poleH, 12, GOAL.poleH - 20);
+
+    // Golden bagel finial on top!
+    ctx.fillStyle = '#f6b93b';
+    ctx.beginPath();
+    ctx.arc(gx, gy - GOAL.poleH - 6, 15, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#68d2ff';
+    ctx.beginPath();
+    ctx.arc(gx, gy - GOAL.poleH - 6, 5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // Waving white-and-blue flag with two stripes & Star of David!
+    const flagY = gy - GOAL.poleH + 12 + flagDrop * 130;
+    const wave = Math.sin(time * 7) * 5;
+    const flagW = 92;
+    const flagH = 54;
+
+    const traceFlagPath = () => {
+      ctx.beginPath();
+      ctx.moveTo(gx + 6, flagY);
+      ctx.quadraticCurveTo(gx + 6 + flagW * 0.5, flagY - 7 + wave, gx + 6 + flagW, flagY + 2 - wave);
+      ctx.lineTo(gx + 6 + flagW, flagY + flagH + 2 - wave);
+      ctx.quadraticCurveTo(gx + 6 + flagW * 0.5, flagY + flagH - 7 + wave, gx + 6, flagY + flagH);
+      ctx.closePath();
+    };
+
+    // White flag fill + clipped waving royal-blue top & bottom stripes
+    traceFlagPath();
+    ctx.fillStyle = '#ffffff';
+    ctx.fill();
+
+    ctx.save();
+    traceFlagPath();
+    ctx.clip();
+    ctx.strokeStyle = '#1e5fd9';
+    ctx.lineWidth = 7.5;
+    // Top blue stripe
+    ctx.beginPath();
+    ctx.moveTo(gx + 4, flagY + 9);
+    ctx.quadraticCurveTo(gx + 6 + flagW * 0.5, flagY + 2 + wave, gx + 8 + flagW, flagY + 11 - wave);
+    ctx.stroke();
+    // Bottom blue stripe
+    ctx.beginPath();
+    ctx.moveTo(gx + 4, flagY + flagH - 9);
+    ctx.quadraticCurveTo(gx + 6 + flagW * 0.5, flagY + flagH - 16 + wave, gx + 8 + flagW, flagY + flagH - 7 - wave);
+    ctx.stroke();
+    ctx.restore();
+
+    // Thick cartoon black outline around flag
+    traceFlagPath();
+    ctx.strokeStyle = '#111';
+    ctx.lineWidth = 4;
+    ctx.stroke();
+
+    // Centered royal-blue Star of David waving gently with the flag!
+    const starX = gx + 6 + flagW * 0.5;
+    const starY = flagY + flagH * 0.5 - 2 + wave * 0.35;
+    ctx.save();
+    ctx.translate(starX, starY);
+    ctx.strokeStyle = '#1e5fd9';
+    ctx.lineWidth = 2.6;
+    ctx.lineJoin = 'miter';
+    for (const startAng of [-Math.PI / 2, Math.PI / 2]) {
+      ctx.beginPath();
+      for (let i = 0; i < 3; i++) {
+        const a = startAng + (i * Math.PI * 2) / 3;
+        const px = Math.cos(a) * 12;
+        const py = Math.sin(a) * 12;
+        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.closePath();
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    ctx.restore();
+  }
+
+  function drawCoins() {
+    for (const c of coins) {
+      if (c.collected) continue;
+      if (c.x < cameraX - 40 || c.x > cameraX + W + 40) continue;
+      const by = c.y + Math.sin(c.bob) * 5;
+      ctx.save();
+      ctx.translate(c.x, by);
+      const sx = 0.75 + Math.abs(Math.cos(c.bob * 0.8)) * 0.25;
+      ctx.scale(sx, 1);
+
+      // Mini golden everything bagel collectible!
+      ctx.fillStyle = '#f6b93b';
+      ctx.strokeStyle = '#111';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(0, 0, 14, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Inner hole
+      ctx.fillStyle = '#68d2ff';
+      ctx.beginPath();
+      ctx.arc(0, 0, 4.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Tiny sesame seeds
+      ctx.fillStyle = '#fff9db';
+      ctx.fillRect(-8, -7, 3, 2);
+      ctx.fillRect(5, -6, 3, 2);
+      ctx.fillRect(-5, 6, 3, 2);
+      ctx.fillStyle = '#111';
+      ctx.fillRect(6, 4, 2.5, 2.5);
+      ctx.restore();
+    }
+  }
+
+  // =========================================================================
+  // DRAW KEL (Chibi Cartoon Heroine — Blonde Hair, Knit Beanie, Tallit Scarf)
+  // =========================================================================
+  function drawStarOfDavidOn(c, cx, cy, r, color, lineWidth = 1.8) {
+    c.save();
+    c.translate(cx, cy);
+    c.strokeStyle = color;
+    c.lineWidth = lineWidth;
+    c.lineJoin = 'miter';
+    // Upward triangle
+    c.beginPath();
+    for (let i = 0; i < 3; i++) {
+      const a = -Math.PI / 2 + (i * Math.PI * 2) / 3;
+      const px = Math.cos(a) * r;
+      const py = Math.sin(a) * r;
+      if (i === 0) c.moveTo(px, py); else c.lineTo(px, py);
+    }
+    c.closePath();
+    c.stroke();
+    // Downward triangle
+    c.beginPath();
+    for (let i = 0; i < 3; i++) {
+      const a = Math.PI / 2 + (i * Math.PI * 2) / 3;
+      const px = Math.cos(a) * r;
+      const py = Math.sin(a) * r;
+      if (i === 0) c.moveTo(px, py); else c.lineTo(px, py);
+    }
+    c.closePath();
+    c.stroke();
+    c.restore();
+  }
+
+  function drawKelLegOn(c, ox, oy, angle, lw = 3) {
+    c.save();
+    c.translate(ox, oy);
+    c.rotate(angle);
+    c.strokeStyle = '#111';
+    c.lineWidth = lw;
+
+    // Blue-and-white striped knee-high sock
+    c.fillStyle = '#ffffff';
+    roundRectOn(c, -4.5, 0, 9, 13, 3);
+    c.fill();
+    c.fillStyle = '#2d7ff9';
+    c.fillRect(-4, 2, 8, 3);
+    c.fillRect(-4, 7.5, 8, 3);
+    roundRectOn(c, -4.5, 0, 9, 13, 3);
+    c.stroke();
+
+    // Brown strappy sandal
+    c.fillStyle = '#8b4c24';
+    roundRectOn(c, -5.5, 10, 14, 7, 3.5);
+    c.fill();
+    c.stroke();
+    // Sandal strap highlight
+    c.fillStyle = '#b96f3b';
+    c.fillRect(-2, 11, 7, 2.5);
+    c.restore();
+  }
+
+  function drawKelOn(c, opts) {
+    const ls = opts.lineScale || 1;
+    const stride = opts.stride;
+    const scarfSway = opts.scarfSway;
+    const isTitle = !!opts.isTitle;
+
+    // Back flowing blonde hair curtain (behind body/shoulders)
+    c.fillStyle = '#ffd32a';
+    c.strokeStyle = '#111';
+    c.lineWidth = 3.5 * ls;
+    c.beginPath();
+    c.moveTo(-16, -42);
+    c.quadraticCurveTo(-24 - Math.abs(opts.vx || 0) * 0.015, -24, -18, -14);
+    c.lineTo(14, -14);
+    c.quadraticCurveTo(21, -24, 16, -42);
+    c.closePath();
+    c.fill();
+    c.stroke();
+
+    // Back leg (blue/white striped sock + brown sandal)
+    drawKelLegOn(c, -5, -17, isTitle ? -0.1 : -stride * 0.55, 3 * ls);
+
+    // Dark navy/charcoal skirt
+    c.fillStyle = '#2c3a47';
+    c.strokeStyle = '#111';
+    c.lineWidth = 3.5 * ls;
+    c.beginPath();
+    c.moveTo(-10, -24);
+    c.lineTo(10, -24);
+    c.lineTo(14, -13);
+    c.lineTo(-14, -13);
+    c.closePath();
+    c.fill();
+    c.stroke();
+
+    // White long-sleeve shirt torso
+    c.fillStyle = '#ffffff';
+    roundRectOn(c, -11, -35, 22, 14, 6);
+    c.fill();
+    c.stroke();
+
+    // Front leg
+    drawKelLegOn(c, 5, -17, isTitle ? 0.1 : stride * 0.55, 3 * ls);
+
+    // Draped white-and-blue striped tallit scarf with fringe!
+    c.save();
+    for (let idx = 0; idx < KEL_SCARF_X.length; idx++) {
+      const sx = KEL_SCARF_X[idx];
+      const sway = isTitle ? scarfSway * 0.4 : scarfSway * (idx === 0 ? 1.15 : 0.85);
+      c.fillStyle = '#ffffff';
+      c.strokeStyle = '#111';
+      c.lineWidth = 2.6 * ls;
+      c.beginPath();
+      c.moveTo(sx, -34);
+      c.lineTo(sx + 7, -34);
+      c.lineTo(sx + 7 + sway, -14);
+      c.lineTo(sx + sway, -14);
+      c.closePath();
+      c.fill();
+
+      // Blue tallit stripes near bottom
+      c.fillStyle = '#1e5fd9';
+      c.fillRect(sx + 1 + sway * 0.7, -21, 5.5, 2.2);
+      c.fillRect(sx + 1 + sway * 0.85, -17.5, 5.5, 2.2);
+      c.stroke();
+
+      // Dangling fringe tassels
+      c.lineWidth = 1.6 * ls;
+      c.beginPath();
+      for (let f = 1; f <= 6; f += 2.2) {
+        c.moveTo(sx + f + sway, -14);
+        c.lineTo(sx + f + sway * 1.15, -9.5);
+      }
+      c.stroke();
+    }
+    c.restore();
+
+    // OVERSIZED CHIBI HEAD (Blonde Hair + Knit Beanie)
+    c.save();
+    c.translate(0, -48);
+    if (opts.throwTimer > 0) c.rotate(0.12);
+
+    // Chibi face shape (soft rounded cheeks)
+    c.fillStyle = '#ffe0c2';
+    c.strokeStyle = '#111';
+    c.lineWidth = 3.5 * ls;
+    c.beginPath();
+    c.ellipse(0, 1, 18.5, 16.5, 0, 0, Math.PI * 2);
+    c.fill();
+    c.stroke();
+
+    // Rosy cartoon cheeks
+    c.fillStyle = 'rgba(255, 118, 138, 0.48)';
+    c.beginPath();
+    c.ellipse(-8.5, 7.2, 4.3, 2.5, 0, 0, Math.PI * 2);
+    c.ellipse(12, 7.2, 4.3, 2.5, 0, 0, Math.PI * 2);
+    c.fill();
+
+    // Expressive big friendly chibi eyes (teal with lashes & sparkles!)
+    if (opts.hurt) {
+      c.strokeStyle = '#111';
+      c.lineWidth = 3 * ls;
+      for (let i = 0; i < KEL_HURT_EYE_X.length; i++) {
+        const ex = KEL_HURT_EYE_X[i];
+        c.beginPath();
+        c.moveTo(ex - 3.5, -3); c.lineTo(ex + 3.5, 3);
+        c.moveTo(ex + 3.5, -3); c.lineTo(ex - 3.5, 3);
+        c.stroke();
+      }
+    } else if (opts.win) {
+      c.strokeStyle = '#111';
+      c.lineWidth = 3.2 * ls;
+      for (let i = 0; i < KEL_HURT_EYE_X.length; i++) {
+        const ex = KEL_HURT_EYE_X[i];
+        c.beginPath();
+        c.arc(ex, 2, 4.8, Math.PI * 1.12, Math.PI * 1.88);
+        c.stroke();
+      }
+    } else {
+      for (let i = 0; i < KEL_EYE_X.length; i++) {
+        const ex = KEL_EYE_X[i];
+        const rx = i === 0 ? 4.4 : 4.2;
+        c.fillStyle = '#ffffff';
+        c.strokeStyle = '#111';
+        c.lineWidth = 2.2 * ls;
+        c.beginPath();
+        c.ellipse(ex, 0.2, rx, 4.7, 0, 0, Math.PI * 2);
+        c.fill();
+        c.stroke();
+
+        c.fillStyle = '#0a7e8c';
+        c.beginPath();
+        c.ellipse(ex + 0.3, 0.5, rx * 0.68, 3.5, 0, 0, Math.PI * 2);
+        c.fill();
+
+        c.fillStyle = '#111';
+        c.beginPath();
+        c.arc(ex + 0.4, 0.5, 1.6, 0, Math.PI * 2);
+        c.fill();
+
+        // Single crisp eye shine
+        c.fillStyle = '#ffffff';
+        c.beginPath();
+        c.arc(ex - 0.9, -1.1, 1.25, 0, Math.PI * 2);
+        c.fill();
+
+        // Upper eyelash hugging the elliptical eye
+        c.strokeStyle = '#111';
+        c.lineWidth = 2.6 * ls;
+        c.beginPath();
+        c.ellipse(ex, 0, rx + 0.3, 4.8, 0, Math.PI * 1.08, Math.PI * 1.92);
+        c.stroke();
+      }
+
+      // Relaxed friendly eyebrows
+      c.strokeStyle = '#6e4726';
+      c.lineWidth = 2.3 * ls;
+      c.beginPath();
+      c.moveTo(-6.8, -6.2); c.quadraticCurveTo(-3.2, -7.6, 0.4, -6.2);
+      c.moveTo(5.2, -6.2);  c.quadraticCurveTo(8.8, -7.6, 12.4, -6.2);
+      c.stroke();
+    }
+
+    // Expressive chibi mouth (positioned cleanly below the eyes)
+    c.strokeStyle = '#111';
+    c.lineWidth = 2.5 * ls;
+    if (opts.hurt) {
+      c.fillStyle = '#ff4757';
+      c.beginPath();
+      c.arc(2.8, 10.8, 3.4, 0, Math.PI * 2);
+      c.fill();
+      c.stroke();
+    } else if (!isTitle && (opts.win || opts.detonate)) {
+      c.fillStyle = '#a82039';
+      c.beginPath();
+      c.arc(2.8, 8.6, 5.0, 0, Math.PI);
+      c.closePath();
+      c.fill();
+      c.fillStyle = '#ff768a';
+      c.beginPath();
+      c.arc(2.8, 12.2, 2.5, Math.PI, Math.PI * 2);
+      c.fill();
+      c.stroke();
+    } else if (opts.throwTimer > 0) {
+      c.fillStyle = '#ff4757';
+      c.beginPath();
+      c.ellipse(2.8, 10.8, 3.5, 3.5, 0, 0, Math.PI * 2);
+      c.fill();
+      c.stroke();
+    } else {
+      c.beginPath();
+      c.arc(2.8, 8.8, 3.9, 0.2, Math.PI - 0.2);
+      c.stroke();
+    }
+
+    // Front golden-blonde center-parted hair locks framing face!
+    c.fillStyle = '#ffd32a';
+    c.strokeStyle = '#111';
+    c.lineWidth = 3.2 * ls;
+    c.beginPath();
+    c.moveTo(2, -16);
+    c.quadraticCurveTo(-18, -12, -20, 8);
+    c.quadraticCurveTo(-21, 18, -14, 21);
+    c.quadraticCurveTo(-11, 12, -12, 0);
+    c.quadraticCurveTo(-11, -8, 2, -12);
+    c.closePath();
+    c.fill();
+    c.stroke();
+
+    c.beginPath();
+    c.moveTo(2, -16);
+    c.quadraticCurveTo(18, -12, 20, 6);
+    c.quadraticCurveTo(20, 15, 15, 18);
+    c.quadraticCurveTo(14, 8, 13, -1);
+    c.quadraticCurveTo(12, -8, 2, -12);
+    c.closePath();
+    c.fill();
+    c.stroke();
+
+    // Hair glossy highlight
+    c.fillStyle = '#fff3a1';
+    c.beginPath();
+    c.ellipse(-12, -5, 2.5, 6, 0.3, 0, Math.PI * 2);
+    c.ellipse(13, -6, 2.2, 5, -0.3, 0, Math.PI * 2);
+    c.fill();
+
+    // Knitted Blue-and-White Star of David Beanie!
+    c.fillStyle = '#f5f8ff';
+    c.strokeStyle = '#111';
+    c.lineWidth = 3.4 * ls;
+    c.beginPath();
+    c.arc(0, -10, 18.5, Math.PI * 1.03, Math.PI * 1.97);
+    c.closePath();
+    c.fill();
+    c.stroke();
+
+    c.fillStyle = '#1e5fd9';
+    c.beginPath();
+    c.arc(0, -9, 19, Math.PI * 1.04, Math.PI * 1.96);
+    c.arc(0, -4, 19.5, Math.PI * 1.94, Math.PI * 1.06, true);
+    c.closePath();
+    c.fill();
+    c.stroke();
+
+    drawStarOfDavidOn(c, 2, -19, 6.2, '#1e5fd9', 1.8 * ls);
+    c.restore();
+
+    // FRONT ARM + BAGEL WIND-UP / "DO NOT PRESS" DETONATOR
+    c.save();
+    c.translate(4, -29);
+    if (opts.detonate) {
+      c.fillStyle = '#57606f';
+      c.strokeStyle = '#111';
+      c.lineWidth = 3 * ls;
+      roundRectOn(c, 10, -4, 24, 18, 4);
+      c.fill();
+      c.stroke();
+
+      const press = opts.detonatePress || 0;
+      c.fillStyle = '#ff2e43';
+      roundRectOn(c, 14, -12 + press, 16, 10 - press * 0.5, 4);
+      c.fill();
+      c.stroke();
+
+      c.fillStyle = '#ffe0c2';
+      c.beginPath();
+      c.arc(21, -13 + press, 6.5, 0, Math.PI * 2);
+      c.fill();
+      c.stroke();
+    } else {
+      let armAngle = -stride * 0.55;
+      if (opts.throwTimer > 0.14) armAngle = -2.25;
+      else if (opts.throwTimer > 0) armAngle = 0.25;
+      c.rotate(armAngle);
+      c.fillStyle = '#ffffff';
+      c.strokeStyle = '#111';
+      c.lineWidth = 3 * ls;
+      roundRectOn(c, -3, -3, 14, 8, 4);
+      c.fill();
+      c.stroke();
+      c.fillStyle = '#ffe0c2';
+      c.beginPath();
+      c.arc(12, 1, 5.5, 0, Math.PI * 2);
+      c.fill();
+      c.stroke();
+    }
+    c.restore();
+  }
+
+  function drawKel() {
+    if (!kel) return;
+    // Invulnerability blink
+    if (kel.invulnTimer > 0 && Math.floor(time * 18) % 2 === 0 && kel.hurtTimer <= 0) {
+      return;
+    }
+
+    ctx.save();
+    const cx = kel.x + kel.w / 2;
+    const bottomY = kel.y + kel.h;
+    ctx.translate(cx, bottomY);
+
+    // Dramatic cartoon spin-out when hurt!
+    if (kel.hurtTimer > 0) {
+      ctx.translate(0, -kel.h / 2);
+      ctx.rotate(time * 22);
+      ctx.translate(0, kel.h / 2);
+    }
+
+    ctx.scale(kel.facing * kel.scaleX, kel.scaleY);
+
+    drawKelOn(ctx, {
+      lineScale: 1,
+      stride: kel.onGround ? Math.sin(kel.runCycle) : 0.72,
+      scarfSway: Math.sin(time * 10) * 2.5 - kel.vx * 0.012,
+      vx: kel.vx,
+      hurt: kel.hurtTimer > 0,
+      win: gameState === 'win',
+      throwTimer: kel.throwTimer,
+      detonate: kel.detonateTimer > 0,
+      detonatePress: kel.detonateTimer > 0.3 ? 4 : 0
+    });
+
+    // Dizzy circling stars above Kel when hurt
+    if (kel.hurtTimer > 0) {
+      for (let i = 0; i < 3; i++) {
+        const a = time * 10 + i * 2.1;
+        drawStarburst(Math.cos(a) * 24, -78 + Math.sin(a) * 6, 7, 3, 5, '#ffe135');
+      }
+    }
+
+    ctx.restore();
+  }
+
+  // =========================================================================
+  // DRAW GIANT SPINNING EVERYTHING BAGELS
+  // =========================================================================
+  function drawBagels() {
+    for (const b of bagels) {
+      ctx.save();
+      ctx.translate(b.x, b.y);
+      ctx.rotate(b.rot);
+
+      // Motion blur trail ring
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.55)';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.arc(0, 0, b.r + 5, 0.3, 2.3);
+      ctx.stroke();
+
+      ctx.drawImage(bagelSprite, -BAGEL_SPRITE_HALF, -BAGEL_SPRITE_HALF, BAGEL_SPRITE_SIZE, BAGEL_SPRITE_SIZE);
+
+      ctx.restore();
+    }
+  }
+
+  // =========================================================================
+  // DRAW ORBITAL SPACE LASER & TARGETING RETICLE
+  // =========================================================================
+  function drawOrbitalLaser() {
+    if (!activeLaser) return;
+    const L = activeLaser;
+    const satY = 98 + Math.sin(time * 2.2) * 4;
+    const beamTopY = satY + 14;
+    const beamH = Math.max(0, L.groundY - beamTopY);
+
+    if (L.phase === 'lock') {
+      // Pulsing sci-fi targeting reticle
+      const pulse = 1 + Math.sin(time * 36) * 0.18;
+      ctx.save();
+      ctx.translate(L.x, L.y);
+      ctx.scale(pulse, pulse);
+
+      ctx.strokeStyle = '#ff2e43';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.arc(0, 0, 34, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.strokeStyle = '#2ef2ff';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(0, 0, 22, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // Crosshairs
+      ctx.strokeStyle = '#ff2e43';
+      ctx.lineWidth = 3.5;
+      ctx.beginPath();
+      ctx.moveTo(-46, 0); ctx.lineTo(-14, 0);
+      ctx.moveTo(14, 0);  ctx.lineTo(46, 0);
+      ctx.moveTo(0, -46); ctx.lineTo(0, -14);
+      ctx.moveTo(0, 14);  ctx.lineTo(0, 46);
+      ctx.stroke();
+
+      // Thin warning guide beam from the satellite dish down to target
+      ctx.restore();
+      ctx.save();
+      ctx.strokeStyle = 'rgba(46, 242, 255, 0.55)';
+      ctx.setLineDash([10, 8]);
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(L.x, beamTopY);
+      ctx.lineTo(L.x, L.groundY);
+      ctx.stroke();
+      ctx.restore();
+    } else if (L.phase === 'fire') {
+      // MASSIVE SCREEN-SHAKING CYAN ORBITAL LASER BEAM (from satellite dish!)
+      const ratio = Math.min(1, L.timer / 0.45);
+      const beamW = L.width * (0.4 + 0.6 * ratio) + Math.sin(time * 80) * 8;
+
+      ctx.save();
+      // Outer cyan glow
+      ctx.fillStyle = 'rgba(46, 242, 255, 0.42)';
+      ctx.fillRect(L.x - beamW * 0.85, beamTopY, beamW * 1.7, beamH);
+
+      // Main vivid cyan beam with thick cartoon black edges
+      ctx.fillStyle = '#00f2ff';
+      ctx.fillRect(L.x - beamW / 2, beamTopY, beamW, beamH);
+      ctx.strokeStyle = '#111';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(L.x - beamW / 2, beamTopY); ctx.lineTo(L.x - beamW / 2, L.groundY);
+      ctx.moveTo(L.x + beamW / 2, beamTopY); ctx.lineTo(L.x + beamW / 2, L.groundY);
+      ctx.stroke();
+
+      // Blazing white core
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(L.x - beamW * 0.24, beamTopY, beamW * 0.48, beamH);
+
+      // Bright cartoon muzzle-flash starburst right at the satellite dish!
+      drawStarburst(L.x, beamTopY + 4, beamW * 0.72, beamW * 0.36, 10, '#00f2ff', '#111');
+      drawStarburst(L.x, beamTopY + 4, beamW * 0.42, beamW * 0.2, 8, '#ffffff', '#111');
+
+      // Ground impact plasma dome
+      ctx.fillStyle = '#00f2ff';
+      ctx.strokeStyle = '#111';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.ellipse(L.x, L.groundY, beamW * 0.95, 28 * ratio + 10, 0, Math.PI, Math.PI * 2);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.ellipse(L.x, L.groundY, beamW * 0.5, 14 * ratio + 5, 0, Math.PI, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+  }
+
+  // =========================================================================
+  // DRAW COMICAL ASH PILES WITH BLINKING CARTOON EYES
+  // =========================================================================
+  function drawAshPileOn(c, x, y, scale, isBlinking, look) {
+    c.save();
+    c.translate(x, y);
+    if (scale !== 1) c.scale(scale, scale);
+
+    // Little puff of gray ash mound
+    c.fillStyle = '#636e72';
+    c.strokeStyle = '#111';
+    c.lineWidth = 3.5;
+    c.beginPath();
+    c.moveTo(-26, 0);
+    c.quadraticCurveTo(-20, -24, 0, -26);
+    c.quadraticCurveTo(20, -24, 26, 0);
+    c.closePath();
+    c.fill();
+    c.stroke();
+
+    // Lighter ash highlight
+    c.fillStyle = '#b2bec3';
+    c.beginPath();
+    c.ellipse(-6, -12, 8, 4, -0.3, 0, Math.PI * 2);
+    c.fill();
+
+    // Blinking cartoon eyes!
+    if (isBlinking) {
+      c.strokeStyle = '#111';
+      c.lineWidth = 3;
+      c.beginPath();
+      c.moveTo(-11, -11); c.lineTo(-3, -11);
+      c.moveTo(3, -11); c.lineTo(11, -11);
+      c.stroke();
+    } else {
+      c.fillStyle = '#fff';
+      c.strokeStyle = '#111';
+      c.lineWidth = 2.5;
+      c.beginPath();
+      c.ellipse(-7, -11, 5, 6, 0, 0, Math.PI * 2);
+      c.ellipse(7, -11, 5, 6, 0, 0, Math.PI * 2);
+      c.fill();
+      c.stroke();
+
+      c.fillStyle = '#111';
+      c.beginPath();
+      c.arc(-7 + look, -11, 2.2, 0, Math.PI * 2);
+      c.arc(7 + look, -11, 2.2, 0, Math.PI * 2);
+      c.fill();
+    }
+
+    c.restore();
+  }
+
+  function drawAshPiles() {
+    for (const a of ashPiles) {
+      const look = Math.sin(time * 2 + a.x) > 0 ? 1.5 : -1.5;
+      drawAshPileOn(ctx, a.x, a.y, 1, a.blinking > 0, look);
+    }
+  }
+
+  // =========================================================================
+  // DRAW GOOFY CARTOON VILLAINS (Trench-Coat Henchmen & Clockwork Robots)
+  // =========================================================================
+  function drawEnemies() {
+    for (const en of enemies) {
+      if (en.state === 'dead') continue;
+      if (en.x < cameraX - 100 || en.x > cameraX + W + 100) continue;
+
+      ctx.save();
+      const cx = en.x + en.w / 2;
+      const cy = en.y + en.h / 2;
+      ctx.translate(cx, cy);
+      if (en.state === 'launched') {
+        ctx.rotate(en.rot);
+      } else {
+        // Waddle bob
+        ctx.translate(0, Math.abs(Math.sin(en.anim)) * -4);
+        ctx.rotate(Math.sin(en.anim) * 0.08);
+      }
+      ctx.scale(en.facing, 1);
+
+      const bulging = en.bulgeTimer > 0 || en.state === 'launched';
+
+      if (en.type === 'goon') {
+        drawTrenchGoon(en, bulging);
+      } else if (en.type === 'bagelTrasher') {
+        ctx.save();
+        // Playful cartoon squash & lean-back telegraph right before tossing a dinosaur!
+        if (en.bossPhase === 'windup' && en.state === 'patrol') {
+          ctx.scale(1.18, 0.84);
+          ctx.rotate(-0.15);
+        } else if (en.bossPhase === 'recover' && en.state === 'patrol') {
+          const pant = 1 + Math.sin(time * 18) * 0.06;
+          ctx.scale(pant, 2 - pant);
+        }
+        if (en.hurtFlash > 0 && Math.floor(time * 24) % 2 === 0) {
+          ctx.globalAlpha = 0.55;
+        }
+        drawBagelTrasher(en, bulging);
+        ctx.globalAlpha = 1;
+        ctx.restore();
+      } else {
+        drawClockworkRobot(en, bulging);
+      }
+
+      // Mini-Boss Health Bar overhead!
+      if (en.maxHp > 1 && en.state === 'patrol') {
+        ctx.scale(en.facing, 1); // keep bar unflipped
+        const bw = 54;
+        const bh = 10;
+        const bx = -bw / 2;
+        const by = -en.h / 2 - 30;
+        ctx.fillStyle = '#111';
+        roundRect(bx - 2, by - 2, bw + 4, bh + 4, 4);
+        ctx.fill();
+        for (let h = 0; h < en.maxHp; h++) {
+          ctx.fillStyle = h < en.hp ? '#ff4757' : '#57606f';
+          ctx.fillRect(bx + h * (bw / en.maxHp) + 1, by, bw / en.maxHp - 2, bh);
+        }
+        ctx.font = '900 9px "Arial Black", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = '#111';
+        ctx.strokeText('MORTY', 0, by - 5);
+        ctx.fillStyle = '#ffe135';
+        ctx.fillText('MORTY', 0, by - 5);
+        ctx.scale(en.facing, 1);
+      }
+
+      // Sweat drop / "!" when bulging eyes triggered!
+      if (en.bulgeTimer > 0 && en.state === 'patrol') {
+        ctx.scale(en.facing, 1); // unflip text
+        ctx.fillStyle = '#2ef2ff';
+        ctx.strokeStyle = '#111';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(22, -26);
+        ctx.quadraticCurveTo(29, -16, 22, -13);
+        ctx.quadraticCurveTo(15, -16, 22, -26);
+        ctx.fill();
+        ctx.stroke();
+      }
+
+      ctx.restore();
+    }
+  }
+
+  function drawTrenchGoon(en, bulging) {
+    ctx.strokeStyle = '#111';
+    ctx.lineWidth = 3.5;
+
+    // Clumsy stubby shoes
+    const step = Math.sin(en.anim) * 6;
+    ctx.fillStyle = '#222';
+    roundRect(-14 + step, 18, 14, 10, 4);
+    ctx.fill(); ctx.stroke();
+    roundRect(2 - step, 18, 14, 10, 4);
+    ctx.fill(); ctx.stroke();
+
+    // Oversized tan trench coat
+    ctx.fillStyle = '#d1a054';
+    ctx.beginPath();
+    ctx.moveTo(-15, -12);
+    ctx.lineTo(15, -12);
+    ctx.lineTo(20, 20);
+    ctx.lineTo(-20, 20);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Coat collar & belt
+    ctx.fillStyle = '#a87b32';
+    ctx.fillRect(-17, 4, 34, 6);
+    ctx.strokeRect(-17, 4, 34, 6);
+
+    // Goofy sneaky face peeking out
+    ctx.fillStyle = '#f5cba7';
+    ctx.beginPath();
+    ctx.arc(2, -14, 13, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // Fedora hat pulled low
+    ctx.fillStyle = '#574b90';
+    ctx.beginPath();
+    ctx.ellipse(0, -22, 22, 6, -0.08, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    roundRect(-13, -34, 24, 13, 5);
+    ctx.fill();
+    ctx.stroke();
+    // Hat band
+    ctx.fillStyle = '#ff4757';
+    ctx.fillRect(-13, -25, 24, 4);
+
+    // Eyes (shifty OR HUGE BULGING EYES!)
+    drawVillainEyes(3, -14, bulging, en.state === 'launched');
+  }
+
+  function drawClockworkRobot(en, bulging) {
+    ctx.strokeStyle = '#111';
+    ctx.lineWidth = 3.5;
+
+    // Spinning wind-up key on back!
+    ctx.save();
+    ctx.translate(-22, -2);
+    const keyScale = Math.cos(en.anim * 1.8);
+    ctx.fillStyle = '#ffe135';
+    ctx.fillRect(-4, -3, 10, 6);
+    ctx.strokeRect(-4, -3, 10, 6);
+    ctx.beginPath();
+    ctx.ellipse(-9, -6 * keyScale, 6, Math.max(2, Math.abs(7 * keyScale)), 0, 0, Math.PI * 2);
+    ctx.ellipse(-9, 6 * keyScale, 6, Math.max(2, Math.abs(7 * keyScale)), 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+
+    // Clanky feet
+    const step = Math.sin(en.anim * 1.4) * 6;
+    ctx.fillStyle = '#ff6b81';
+    roundRect(-14 + step, 16, 13, 10, 3);
+    ctx.fill(); ctx.stroke();
+    roundRect(3 - step, 16, 13, 10, 3);
+    ctx.fill(); ctx.stroke();
+
+    // Boxy retro tin-can robot body
+    ctx.fillStyle = '#a4b0be';
+    roundRect(-18, -20, 36, 38, 7);
+    ctx.fill();
+    ctx.stroke();
+
+    // Chest gauge/rivets
+    ctx.fillStyle = '#ff4757';
+    ctx.fillRect(-11, 2, 22, 10);
+    ctx.strokeRect(-11, 2, 22, 10);
+
+    // Wobbly spring antenna
+    const wob = Math.sin(en.anim * 2.2) * 5;
+    ctx.beginPath();
+    ctx.moveTo(0, -20);
+    ctx.lineTo(wob, -32);
+    ctx.stroke();
+    ctx.fillStyle = '#ff4757';
+    ctx.beginPath();
+    ctx.arc(wob, -34, 5.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // Eyes (jittery dial eyes OR HUGE BULGING EYES!)
+    drawVillainEyes(4, -9, bulging, en.state === 'launched');
+  }
+
+  function drawBagelTrasher(en, bulging) {
+    ctx.strokeStyle = '#111';
+    ctx.lineWidth = 2.8;
+    const step = Math.sin(en.anim * 1.4) * 6;
+    const armSwing = Math.sin(en.anim * 1.4) * 0.22;
+
+    // Skinny blue jeans legs + white sneakers
+    ctx.save();
+    // Back leg
+    ctx.fillStyle = '#4f7396';
+    ctx.beginPath();
+    ctx.moveTo(-5, 8); ctx.lineTo(1, 8); ctx.lineTo(-3 + step, 27); ctx.lineTo(-8 + step, 27);
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#ffffff';
+    roundRect(-9 + step, 25, 13, 6.5, 3);
+    ctx.fill(); ctx.stroke();
+
+    // Front leg
+    ctx.fillStyle = '#4f7396';
+    ctx.beginPath();
+    ctx.moveTo(2, 8); ctx.lineTo(8, 8); ctx.lineTo(9 - step, 27); ctx.lineTo(4 - step, 27);
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#ffffff';
+    roundRect(3 - step, 25, 13, 6.5, 3);
+    ctx.fill(); ctx.stroke();
+    ctx.restore();
+
+    // Back arm resting naturally down by his side
+    ctx.save();
+    ctx.translate(8, -7);
+    ctx.rotate(-armSwing);
+    ctx.fillStyle = '#ffd5b8';
+    roundRect(-2, 4, 4.5, 13, 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#fff176';
+    roundRect(-3, -2, 6.5, 8, 2); ctx.fill(); ctx.stroke();
+    ctx.restore();
+
+    // Classic Morty bright yellow t-shirt torso
+    ctx.fillStyle = '#fff176';
+    roundRect(-10, -10, 20, 20, 4);
+    ctx.fill(); ctx.stroke();
+
+    // Front arm resting naturally down by his side (gentle walk swing)
+    ctx.save();
+    ctx.translate(-7, -7);
+    ctx.rotate(armSwing);
+    ctx.fillStyle = '#ffd5b8';
+    roundRect(-2.2, 4, 4.5, 13, 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#fff176';
+    roundRect(-3.2, -2, 6.8, 8, 2); ctx.fill(); ctx.stroke();
+    ctx.restore();
+
+    // Perfectly round Morty-style head!
+    ctx.save();
+    ctx.translate(0, -24);
+
+    // Neat rounded brown hair wrapping top & back of head
+    ctx.fillStyle = '#8d5b2d';
+    ctx.beginPath();
+    ctx.arc(-1.5, -2.5, 17, Math.PI * 0.65, Math.PI * 2.02);
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
+
+    // Round peach face
+    ctx.fillStyle = '#ffd8bc';
+    ctx.beginPath();
+    ctx.arc(1, 0, 15, 0, Math.PI * 2);
+    ctx.fill(); ctx.stroke();
+
+    // Hair cap overlapping upper forehead smoothly
+    ctx.fillStyle = '#8d5b2d';
+    ctx.beginPath();
+    ctx.arc(-1, -3, 16, Math.PI * 0.94, Math.PI * 1.96);
+    ctx.quadraticCurveTo(3, -12, -16, -3);
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
+
+    // Small round ear on back of head
+    ctx.fillStyle = '#ffd8bc';
+    ctx.beginPath();
+    ctx.arc(-13.5, 2, 3.6, 0, Math.PI * 2);
+    ctx.fill(); ctx.stroke();
+
+    // Large circular white eyes with tiny asterisk (*) pupils
+    const eyeR = bulging ? 6.6 : 5.4;
+    for (let i = 0; i < MORTY_EYE_X.length; i++) {
+      const ex = MORTY_EYE_X[i];
+      ctx.fillStyle = '#ffffff';
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.arc(ex, -1.5, eyeR, 0, Math.PI * 2);
+      ctx.fill(); ctx.stroke();
+
+      if (en.state === 'launched') {
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.arc(ex, -1.5, 2.6, 0, Math.PI * 1.5);
+        ctx.stroke();
+      } else {
+        // Tiny asterisk pupil
+        ctx.strokeStyle = '#111';
+        ctx.lineWidth = 1.5;
+        const px = ex + 1;
+        const py = -1.5;
+        ctx.beginPath();
+        ctx.moveTo(px - 1.7, py); ctx.lineTo(px + 1.7, py);
+        ctx.moveTo(px, py - 1.7); ctx.lineTo(px, py + 1.7);
+        ctx.moveTo(px - 1.2, py - 1.2); ctx.lineTo(px + 1.2, py + 1.2);
+        ctx.stroke();
+      }
+    }
+
+    // Thin worried eyebrows
+    ctx.strokeStyle = '#111';
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.moveTo(-5.5, -8.5); ctx.quadraticCurveTo(-2, -10.5, 1.5, -9);
+    ctx.moveTo(6.5, -9); ctx.quadraticCurveTo(10, -10.5, 13, -8);
+    ctx.stroke();
+
+    // Small curved Morty nose
+    ctx.beginPath();
+    ctx.arc(4.8, 3.2, 2, Math.PI * 1.35, Math.PI * 0.65);
+    ctx.stroke();
+
+    // Classic awkward wobbly Morty frown (or panicked open mouth when about to get hit!)
+    ctx.strokeStyle = '#111';
+    ctx.lineWidth = 2;
+    if (bulging) {
+      ctx.fillStyle = '#7b1e2b';
+      ctx.beginPath();
+      ctx.ellipse(4.5, 8.8, 5.8, 3.8, 0, 0, Math.PI * 2);
+      ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 7, 9, 2);
+    } else {
+      // Iconic tiny ":3"-like nervous wobbly Morty frown
+      ctx.beginPath();
+      ctx.moveTo(0.5, 9.2);
+      ctx.quadraticCurveTo(2.6, 7.6, 4.5, 9.0);
+      ctx.quadraticCurveTo(6.4, 7.6, 8.5, 9.2);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function drawVillainEyes(ex, ey, bulging, dizzy) {
+    ctx.lineWidth = 2.8;
+    ctx.strokeStyle = '#111';
+
+    if (dizzy) {
+      // Dizzy spiral-like eyes when launched!
+      for (let i = 0; i < VILLAIN_DIZZY_X.length; i++) {
+        const ox = VILLAIN_DIZZY_X[i];
+        ctx.fillStyle = '#fff';
+        ctx.beginPath();
+        ctx.arc(ex + ox, ey, 7, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(ex + ox, ey, 3.5, 0, Math.PI * 1.5);
+        ctx.stroke();
+      }
+      return;
+    }
+
+    if (bulging) {
+      // HUGE Cartoon Pop-Out Bulging Eyes!
+      ctx.fillStyle = '#fff';
+      ctx.beginPath();
+      ctx.ellipse(ex - 4, ey - 2, 8.5, 11, 0, 0, Math.PI * 2);
+      ctx.ellipse(ex + 9, ey - 2, 9.5, 12, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Tiny terrified pupils!
+      ctx.fillStyle = '#111';
+      ctx.beginPath();
+      ctx.arc(ex - 3, ey - 2, 2.2, 0, Math.PI * 2);
+      ctx.arc(ex + 10, ey - 2, 2.2, 0, Math.PI * 2);
+      ctx.fill();
+    } else {
+      // Normal goofy villain eyes
+      ctx.fillStyle = '#fff';
+      ctx.beginPath();
+      ctx.arc(ex - 4, ey, 4.5, 0, Math.PI * 2);
+      ctx.arc(ex + 6, ey, 4.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#111';
+      ctx.beginPath();
+      ctx.arc(ex - 2.5, ey, 2, 0, Math.PI * 2);
+      ctx.arc(ex + 7.5, ey, 2, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  // =========================================================================
+  // PARTICLES, CONFETTI & COMIC FLOATING TEXTS
+  // =========================================================================
+  function drawParticles() {
+    for (const p of particles) {
+      const alpha = Math.max(0, Math.min(1, p.life / p.maxLife));
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.rot);
+
+      if (p.kind === 'cream') {
+        // Gooey white cream cheese splat!
+        ctx.fillStyle = '#fffdf5';
+        ctx.strokeStyle = '#111';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.arc(0, 0, p.size, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      } else if (p.kind === 'sesame') {
+        ctx.fillStyle = '#f6e58d';
+        ctx.strokeStyle = '#111';
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, p.size * 1.4, p.size * 0.75, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      } else if (p.kind === 'poppy') {
+        ctx.fillStyle = '#111';
+        ctx.beginPath();
+        ctx.arc(0, 0, p.size, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (p.kind === 'cyanSpark') {
+        ctx.fillStyle = '#2ef2ff';
+        ctx.strokeStyle = '#111';
+        ctx.lineWidth = 2;
+        ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size);
+        ctx.strokeRect(-p.size / 2, -p.size / 2, p.size, p.size);
+      } else if (p.kind === 'smoke' || p.kind === 'dust') {
+        ctx.fillStyle = p.kind === 'dust' ? '#fff9db' : '#747d8c';
+        ctx.strokeStyle = '#111';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(0, 0, p.size, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      } else if (p.kind === 'star') {
+        drawStarburst(0, 0, p.size, p.size * 0.45, 5, '#ffe135');
+      }
+
+      ctx.restore();
+    }
+  }
+
+  function drawFireworks() {
+    for (const fw of fireworks) {
+      if (fw.phase === 'rocket') {
+        ctx.save();
+        ctx.fillStyle = fw.color;
+        ctx.strokeStyle = '#111';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.arc(fw.x, fw.y, 5, 0, Math.PI * 2);
+        ctx.fill(); ctx.stroke();
+        // Sparkle tail
+        ctx.strokeStyle = '#ffe135';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(fw.x, fw.y + 5);
+        ctx.lineTo(fw.x, fw.y + 22);
+        ctx.stroke();
+        ctx.restore();
+      } else {
+        for (const sp of fw.sparks) {
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, sp.life / sp.maxLife);
+          ctx.translate(sp.x, sp.y);
+          ctx.rotate(sp.rot);
+          drawStarburst(0, 0, sp.size, sp.size * 0.45, 5, fw.color, '#111');
+          ctx.restore();
+        }
+      }
+    }
+  }
+
+  function drawConfetti() {
+    for (const c of confetti) {
+      ctx.save();
+      ctx.translate(c.x, c.y);
+      ctx.rotate(c.rot);
+      ctx.fillStyle = c.color;
+      ctx.strokeStyle = '#111';
+      ctx.lineWidth = 2;
+      ctx.fillRect(-c.w / 2, -c.h / 2, c.w, c.h);
+      ctx.strokeRect(-c.w / 2, -c.h / 2, c.w, c.h);
+      ctx.restore();
+    }
+  }
+
+  function drawFloatingTexts() {
+    for (const f of floatingTexts) {
+      const progress = 1 - f.life / f.maxLife;
+      const scale = progress < 0.18
+        ? 0.5 + (progress / 0.18) * 0.72
+        : 1.22 - (progress - 0.18) * 0.25;
+      const alpha = f.life < 0.28 ? f.life / 0.28 : 1;
+
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, alpha);
+      ctx.translate(f.x, f.y);
+      ctx.rotate(f.rot);
+      ctx.scale(scale, scale);
+
+      if (f.burst) {
+        drawStarburst(0, 0, f.size * 1.9, f.size * 1.25, 10, '#ff4757', '#111');
+      }
+
+      ctx.font = `900 ${f.size}px "Arial Black", Impact, sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.lineWidth = 6;
+      ctx.strokeStyle = '#111';
+      ctx.strokeText(f.text, 0, 0);
+      ctx.fillStyle = f.color;
+      ctx.fillText(f.text, 0, 0);
+
+      ctx.restore();
+    }
+  }
+
+  // =========================================================================
+  // CARTOON HUD (Lives, Score, Recharging Laser Battery)
+  // =========================================================================
+  function drawHUD() {
+    // 1. Lives Badge (top-left)
+    ctx.save();
+    ctx.fillStyle = '#fff9db';
+    ctx.strokeStyle = '#111';
+    ctx.lineWidth = 4;
+    roundRect(12, 12, 152, 50, 14);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = '#111';
+    ctx.font = '900 13px "Arial Black", sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText('KEL', 22, 42);
+
+    for (let i = 0; i < 3; i++) {
+      const hx = 72 + i * 32;
+      const hy = 37;
+      drawHeart(hx, hy, i < kel.lives ? '#ff4757' : '#ced6e0');
+    }
+    ctx.restore();
+
+    // 2. Bouncy Cartoon Score Counter
+    ctx.save();
+    const sScale = 1 + scorePop * 0.22;
+    ctx.translate(244, 37);
+    ctx.scale(sScale, sScale);
+    ctx.fillStyle = '#ffe135';
+    ctx.strokeStyle = '#111';
+    ctx.lineWidth = 4;
+    roundRect(-70, -25, 140, 50, 14);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = '#111';
+    ctx.font = '900 11px "Arial Black", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('SCORE', 0, -8);
+    ctx.font = '900 21px "Arial Black", sans-serif';
+    ctx.fillText(String(score).padStart(5, '0'), 0, 14);
+    ctx.restore();
+
+    // 3. Recharging Orbital Laser Battery Icon!
+    ctx.save();
+    const bx = 324;
+    const by = 12;
+    const charge = 1 - laserCooldown / LASER_COOLDOWN_MAX; // 0..1
+    const ready = laserCooldown <= 0;
+
+    // Container pill
+    ctx.fillStyle = ready ? '#e0ffff' : '#fff9db';
+    ctx.strokeStyle = '#111';
+    ctx.lineWidth = 4;
+    roundRect(bx, by, 204, 50, 14);
+    ctx.fill();
+    ctx.stroke();
+
+    // Battery shell
+    const batX = bx + 12;
+    const batY = by + 12;
+    const batW = 74;
+    const batH = 26;
+    ctx.fillStyle = '#2f3542';
+    roundRect(batX, batY, batW, batH, 6);
+    ctx.fill();
+    ctx.stroke();
+    // Battery positive terminal nub
+    ctx.fillStyle = '#ced6e0';
+    ctx.fillRect(batX + batW, batY + 7, 7, 12);
+    ctx.strokeRect(batX + batW, batY + 7, 7, 12);
+
+    // Charge segments (5 bars)
+    const segs = 5;
+    const filledSegs = Math.floor(charge * segs);
+    const partial = (charge * segs) - filledSegs;
+    for (let s = 0; s < segs; s++) {
+      const sx = batX + 5 + s * 13;
+      const sy = batY + 5;
+      const sw = 10;
+      const sh = batH - 10;
+      if (s < filledSegs || ready) {
+        ctx.fillStyle = ready
+          ? (Math.sin(time * 12) > 0 ? '#00f2ff' : '#2ed573')
+          : '#2ed573';
+        ctx.fillRect(sx, sy, sw, sh);
+      } else if (s === filledSegs && !ready) {
+        ctx.fillStyle = '#ffa502';
+        ctx.fillRect(sx, sy + sh * (1 - partial), sw, sh * partial);
+      }
+    }
+
+    // Label next to battery
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#111';
+    ctx.font = '900 11px "Arial Black", sans-serif';
+    ctx.fillText('SPACE LASER', bx + 98, by + 21);
+    ctx.font = '900 13px "Arial Black", sans-serif';
+    ctx.fillStyle = ready ? '#0097e6' : '#e84118';
+    ctx.fillText(ready ? (isTouchUI() ? 'READY!' : 'READY! [X]') : `${laserCooldown.toFixed(1)}s...`, bx + 98, by + 39);
+    ctx.restore();
+
+    // 4. Dramatic Comic-Book "VS. MORTY!" Boss Intro Banner!
+    if (bossBannerTimer > 0) {
+      const progress = 1 - bossBannerTimer / 1.65;
+      const slideIn = progress < 0.16 ? (progress / 0.16) : (progress > 0.82 ? (1 - progress) / 0.18 : 1);
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, Math.min(1, slideIn));
+      ctx.translate(W / 2, 138);
+      ctx.scale(0.85 + 0.15 * slideIn, 0.85 + 0.15 * slideIn);
+      ctx.rotate(-0.03);
+
+      // Slanted comic banner bar
+      ctx.fillStyle = '#ff4757';
+      ctx.strokeStyle = '#111';
+      ctx.lineWidth = 5;
+      roundRect(-215, -34, 430, 68, 16);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.font = '900 38px "Arial Black", Impact, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.lineWidth = 7;
+      ctx.strokeStyle = '#111';
+      ctx.strokeText('VS. MORTY!', 0, 2);
+      ctx.fillStyle = '#ffe135';
+      ctx.fillText('VS. MORTY!', 0, 2);
+      ctx.restore();
+    }
+  }
+
+  function drawHeart(x, y, fill) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.fillStyle = fill;
+    ctx.strokeStyle = '#111';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(0, 10);
+    ctx.bezierCurveTo(-15, 0, -14, -12, -5, -12);
+    ctx.bezierCurveTo(-1, -12, 0, -8, 0, -7);
+    ctx.bezierCurveTo(0, -8, 1, -12, 5, -12);
+    ctx.bezierCurveTo(14, -12, 15, 0, 0, 10);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // =========================================================================
+  // ANIMATED START SCREEN HERO BANNER (Kel + Bagels + Orbital Space Laser!)
+  // =========================================================================
+  const titleCanvas = document.getElementById('title-art');
+  const tctx = titleCanvas ? titleCanvas.getContext('2d', { alpha: false }) : null;
+  const TITLE_W = 580;
+  const TITLE_H = 162;
+  if (titleCanvas && tctx) {
+    titleCanvas.width = TITLE_W * DPR;
+    titleCanvas.height = TITLE_H * DPR;
+    tctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  }
+
+  function renderTitleArt() {
+    if (!tctx || gameState !== 'start') return;
+    const tw = TITLE_W;
+    const th = TITLE_H;
+
+    tctx.save();
+    tctx.lineJoin = 'round';
+    tctx.lineCap = 'round';
+
+    // 1. Rotating comic sunburst background
+    tctx.fillStyle = '#2980ff';
+    tctx.fillRect(0, 0, tw, th);
+
+    tctx.save();
+    tctx.translate(tw * 0.5, th * 0.55);
+    tctx.rotate(time * 0.25);
+    const rays = 14;
+    for (let i = 0; i < rays; i++) {
+      tctx.fillStyle = i % 2 === 0 ? '#5bc8ff' : '#2980ff';
+      tctx.beginPath();
+      tctx.moveTo(0, 0);
+      const a1 = (i / rays) * Math.PI * 2;
+      const a2 = ((i + 1) / rays) * Math.PI * 2;
+      tctx.arc(0, 0, 400, a1, a2);
+      tctx.closePath();
+      tctx.fill();
+    }
+    tctx.restore();
+
+    // Cartoon grass ground strip at bottom
+    tctx.fillStyle = '#2ed573';
+    tctx.fillRect(0, th - 26, tw, 26);
+    tctx.fillStyle = '#7bed9f';
+    tctx.fillRect(0, th - 23, tw, 6);
+    tctx.strokeStyle = '#111';
+    tctx.lineWidth = 4;
+    tctx.beginPath();
+    tctx.moveTo(0, th - 26);
+    tctx.lineTo(tw, th - 26);
+    tctx.stroke();
+
+    // 2. LEFT SIDE: Orbiting Space Laser Satellite + Cyan Beam + Blinking Ash Pile!
+    const lx = 104;
+    const beamPulse = 26 + Math.sin(time * 24) * 5;
+    // Outer cyan glow
+    tctx.fillStyle = 'rgba(46, 242, 255, 0.45)';
+    tctx.fillRect(lx - beamPulse * 0.9, 36, beamPulse * 1.8, th - 60);
+    // Main cyan beam
+    tctx.fillStyle = '#00f2ff';
+    tctx.fillRect(lx - beamPulse * 0.5, 36, beamPulse, th - 60);
+    tctx.strokeStyle = '#111';
+    tctx.lineWidth = 3.5;
+    tctx.beginPath();
+    tctx.moveTo(lx - beamPulse * 0.5, 36); tctx.lineTo(lx - beamPulse * 0.5, th - 24);
+    tctx.moveTo(lx + beamPulse * 0.5, 36); tctx.lineTo(lx + beamPulse * 0.5, th - 24);
+    tctx.stroke();
+    // White hot core
+    tctx.fillStyle = '#ffffff';
+    tctx.fillRect(lx - beamPulse * 0.22, 36, beamPulse * 0.44, th - 60);
+
+    // Satellite at top of beam (shared helper!)
+    drawSatellite(lx, 24 + Math.sin(time * 3) * 2, tctx, true);
+
+    // Flying Cartoon UFO with a goofy little green alien cruising across the sky!
+    const ufoX = 342 + Math.sin(time * 1.45) * 34;
+    const ufoY = 30 + Math.cos(time * 3.6) * 4;
+    drawUfoOn(tctx, ufoX, ufoY, Math.cos(time * 1.45) * 0.08, 1);
+
+    // Morty's little green cartoon dinosaurs (1 tumbling in air + 1 bouncing on grass!)
+    tctx.save();
+    tctx.translate(204, 48 + Math.sin(time * 4.8) * 6);
+    tctx.rotate(time * 3.2);
+    tctx.scale(0.95, 0.95);
+    drawDinoOn(tctx);
+    tctx.restore();
+
+    tctx.save();
+    tctx.translate(362, th - 38 + Math.abs(Math.sin(time * 6.5)) * -9);
+    tctx.scale(-1.05, 1.05);
+    drawDinoOn(tctx);
+    tctx.restore();
+
+    // Blinking ash pile right beside the blast (shared helper!)
+    drawAshPileOn(tctx, 152, th - 25, 0.85, Math.sin(time * 3.2) > 0.92, 1.2);
+
+    // "ZAP!" badge on left
+    tctx.save();
+    tctx.translate(58, 95);
+    tctx.rotate(-0.18 + Math.sin(time * 4) * 0.05);
+    drawStarburstOn(tctx, 0, 0, 38, 24, 9, '#ffe135');
+    tctx.font = '900 18px "Arial Black", Impact, sans-serif';
+    tctx.textAlign = 'center';
+    tctx.textBaseline = 'middle';
+    tctx.lineWidth = 4;
+    tctx.strokeStyle = '#111';
+    tctx.strokeText('ZAP!', 0, 1);
+    tctx.fillStyle = '#00f2ff';
+    tctx.fillText('ZAP!', 0, 1);
+    tctx.restore();
+
+    // 3. RIGHT SIDE: Giant Spinning Everything Bagels + Seeds + "SCHMEARED!"
+    function drawTitleBagel(bx, by, r, rot) {
+      tctx.save();
+      tctx.translate(bx, by);
+      // Cartoon speed lines behind bagel
+      tctx.strokeStyle = '#ffffff';
+      tctx.lineWidth = 3;
+      tctx.beginPath();
+      tctx.moveTo(-r - 24, -10); tctx.lineTo(-r - 6, -10);
+      tctx.moveTo(-r - 32, 0);   tctx.lineTo(-r - 8, 0);
+      tctx.moveTo(-r - 20, 10);  tctx.lineTo(-r - 5, 10);
+      tctx.stroke();
+
+      tctx.rotate(rot);
+      drawBagelShapeOn(tctx, r, '#5bc8ff');
+      tctx.restore();
+    }
+
+    drawTitleBagel(448, 52 + Math.sin(time * 4.5) * 6, 28, time * 5);
+    drawTitleBagel(526, 98 + Math.cos(time * 4.2) * 5, 22, -time * 6);
+
+    // Cream cheese splats around bagels
+    tctx.fillStyle = '#fffdf5';
+    tctx.strokeStyle = '#111';
+    tctx.lineWidth = 2.5;
+    for (let i = 0; i < TITLE_SPLATS.length; i++) {
+      const px = TITLE_SPLATS[i][0];
+      const py = TITLE_SPLATS[i][1];
+      const pr = TITLE_SPLATS[i][2];
+      tctx.beginPath();
+      tctx.arc(px, py + Math.sin(time * 5 + px) * 3, pr, 0, Math.PI * 2);
+      tctx.fill(); tctx.stroke();
+    }
+
+    // "SCHMEARED!" burst
+    tctx.save();
+    tctx.translate(422, 114);
+    tctx.rotate(0.12 + Math.cos(time * 3.5) * 0.04);
+    drawStarburstOn(tctx, 0, 0, 56, 34, 10, '#ff4757');
+    tctx.font = '900 13px "Arial Black", Impact, sans-serif';
+    tctx.textAlign = 'center';
+    tctx.textBaseline = 'middle';
+    tctx.lineWidth = 4;
+    tctx.strokeStyle = '#111';
+    tctx.strokeText('SCHMEARED!', 0, 1);
+    tctx.fillStyle = '#ffe135';
+    tctx.fillText('SCHMEARED!', 0, 1);
+    tctx.restore();
+
+    // 4. CENTER: Hero Chibi Portrait of KEL! (bouncing happily with her detonator — shared helper!)
+    const bounce = Math.abs(Math.sin(time * 5.2)) * -7;
+    tctx.save();
+    tctx.translate(tw * 0.5, th - 23 + bounce);
+    tctx.scale(1.62, 1.62);
+    drawKelOn(tctx, {
+      isTitle: true,
+      lineScale: 0.76,
+      stride: 0,
+      scarfSway: Math.sin(time * 6) * 2.5,
+      vx: 0,
+      hurt: false,
+      win: false,
+      throwTimer: 0,
+      detonate: true,
+      detonatePress: Math.sin(time * 8) > 0.3 ? 3.5 : 0
+    });
+    tctx.restore();
+    tctx.restore();
+  }
+
+  // =========================================================================
+  // MAIN LOOP
+  // =========================================================================
+  resetLevel();
+  let lastTs = performance.now();
+
+  function loop(ts) {
+    const dt = Math.max(0, Math.min(0.05, (ts - lastTs) / 1000));
+    lastTs = ts;
+    if (gameState === 'start') {
+      time += dt;
+      if (needsStartRender) {
+        render();
+        needsStartRender = false;
+      }
+      renderTitleArt();
+    } else if (gameState !== 'paused') {
+      update(dt);
+      render();
+    }
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
