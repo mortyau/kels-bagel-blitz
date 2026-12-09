@@ -30,7 +30,7 @@ No build step or dependencies required — just open [`index.html`](index.html) 
 ## Features
 - Hand-drawn HTML5 Canvas 2D cartoon art with HiDPI (Retina) scaling.
 - Synthesized Web Audio API retro SFX and original Klezmer + boss-fight Hora chiptune music.
-- Multi-phase Morty boss showdown, collectible mini bagels, secret sky UFO bonus, flagpole height bonus, and comic-book S/A/B/C victory ranks.
+- Moving deli platform, bouncy schmear springboard, multi-phase Morty boss showdown, 28 collectible mini bagels, secret sky UFO bonus, flagpole height bonus, and comic-book S/A/B/C victory ranks.
 
 ## Hosting & Updates
 
