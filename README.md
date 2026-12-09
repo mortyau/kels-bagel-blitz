@@ -4,7 +4,7 @@ A Saturday-morning cartoon HTML5 platformer built in a single zero-dependency `i
 
 ## Play Online
 
-*(Live GitHub Pages link coming soon)*
+Play directly in your browser: **[https://mortyau.github.io/kels-bagel-blitz/](https://mortyau.github.io/kels-bagel-blitz/)**
 
 ## Play Locally
 
