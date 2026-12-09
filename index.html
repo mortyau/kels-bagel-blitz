@@ -927,35 +927,6 @@
       osc.stop(t + 0.27);
       lfo.stop(t + 0.27);
     }
-    // Super-boingy Bouncy Schmear Pad launch
-    spring() {
-      if (!this._canPlay()) return;
-      const t = this.ctx.currentTime;
-      const osc = this.ctx.createOscillator();
-      const lfo = this.ctx.createOscillator();
-      const lfoGain = this.ctx.createGain();
-      const gain = this.ctx.createGain();
-
-      osc.type = 'triangle';
-      osc.frequency.setValueAtTime(220, t);
-      osc.frequency.exponentialRampToValueAtTime(920, t + 0.18);
-      osc.frequency.exponentialRampToValueAtTime(640, t + 0.34);
-
-      lfo.frequency.setValueAtTime(36, t);
-      lfoGain.gain.setValueAtTime(34, t);
-      lfo.connect(lfoGain);
-      lfoGain.connect(osc.frequency);
-
-      gain.gain.setValueAtTime(0.28, t);
-      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.36);
-
-      osc.connect(gain);
-      gain.connect(this.ctx.destination);
-      osc.start(t);
-      lfo.start(t);
-      osc.stop(t + 0.37);
-      lfo.stop(t + 0.37);
-    }
     // Bagel throw whoosh
     throwBagel() {
       if (!this._canPlay()) return;
@@ -1657,13 +1628,13 @@
   bindTouchTap('t-laser', () => { queuedLaser = true; });
 
   // =========================================================================
-  // LEVEL DATA (5500px wide ~ 5.7 screens)
+  // LEVEL DATA (4150px wide ~ 4.3 screens)
   // =========================================================================
-  const LEVEL_W = 5500;
+  const LEVEL_W = 4150;
   const GROUND_Y = 448;
   const GRAVITY = 1580;
 
-  // Ground segments + floating ledges + Moving Deli Platform + Spacious Final Boss Arena
+  // Ground segments (with 3 fun gaps to jump over) + floating ledges + spacious Final Boss Arena
   const PLATFORMS = [
     // Ground 1 (Start zone)
     { x: 0, y: GROUND_Y, w: 920, h: 120, type: 'ground' },
@@ -1671,14 +1642,11 @@
     { x: 1060, y: GROUND_Y, w: 780, h: 120, type: 'ground' },
     // Gap 2: 1840 -> 2010 (170px, with a floating helper ledge above)
     { x: 2010, y: GROUND_Y, w: 690, h: 120, type: 'ground' },
-    // Gap 3 (BETA Moving Platform Gap!): 2700 -> 3080 (380px)
-    // Ground 4 (BETA Bouncy Schmear Zone!): 3080 -> 4040 (960px)
-    { x: 3080, y: GROUND_Y, w: 960, h: 120, type: 'ground' },
-    // Gap 4: 4040 -> 4200 (160px)
+    // Gap 3: 2700 -> 2850 (150px)
     // Spacious Final Boss Arena + Victory Runway!
-    { x: 4200, y: GROUND_Y, w: 1300, h: 120, type: 'ground' },
+    { x: 2850, y: GROUND_Y, w: 1300, h: 120, type: 'ground' },
 
-    // Floating Ledges (Zone 1–3)
+    // Floating Ledges
     { x: 310, y: 340, w: 180, h: 28, type: 'ledge' },
     { x: 560, y: 265, w: 190, h: 28, type: 'ledge' },
     { x: 1180, y: 335, w: 210, h: 28, type: 'ledge' },
@@ -1687,34 +1655,20 @@
     { x: 2180, y: 320, w: 220, h: 28, type: 'ledge' },
     { x: 2470, y: 240, w: 180, h: 28, type: 'ledge' },
 
-    // BETA Moving Deli Platform (glides smoothly across Gap 3!)
-    { x: 2740, startX: 2740, minX: 2725, maxX: 2915, y: 392, w: 145, h: 26, vx: 125, startVx: 125, dx: 0, type: 'moving' },
-
-    // BETA Bouncy Schmear Zone High Sky Ledge + Step-Down Ledge
-    { x: 3440, y: 215, w: 220, h: 28, type: 'ledge' },
-    { x: 3740, y: 315, w: 180, h: 28, type: 'ledge' },
-
     // Boss Arena Elevated Platforms (left & right high ground!)
-    { x: 4460, y: 330, w: 170, h: 28, type: 'ledge' },
-    { x: 4810, y: 330, w: 170, h: 28, type: 'ledge' }
-  ];
-
-  // BETA Bouncy Schmear Pads (Springboards!)
-  const SPRINGS = [
-    { x: 3250, y: GROUND_Y, w: 58, h: 24, power: -900, bounce: 0 }
+    { x: 3110, y: 330, w: 170, h: 28, type: 'ledge' },
+    { x: 3460, y: 330, w: 170, h: 28, type: 'ledge' }
   ];
 
   const SIGNPOSTS = [
     { x: 170, y: GROUND_Y, text: 'DELI WAY →' },
     { x: 870, y: GROUND_Y, text: 'JUMP!' },
     { x: 1790, y: GROUND_Y, text: 'BIG GAP!' },
-    { x: 2645, y: GROUND_Y, text: 'RIDE ON →' },
-    { x: 3155, y: GROUND_Y, text: 'BOING!' },
-    { x: 4280, y: GROUND_Y, text: 'MORTY AHEAD!' },
-    { x: 5120, y: GROUND_Y, text: 'GOAL!' }
+    { x: 2930, y: GROUND_Y, text: 'MORTY AHEAD!' },
+    { x: 3770, y: GROUND_Y, text: 'GOAL!' }
   ];
 
-  const GOAL = { x: 5270, y: GROUND_Y, poleH: 250 };
+  const GOAL = { x: 3920, y: GROUND_Y, poleH: 250 };
 
   const INITIAL_ENEMIES = [
     { type: 'goon',         x: 640,  y: GROUND_Y - 56, minX: 480,  maxX: 860 },
@@ -1722,10 +1676,7 @@
     { type: 'goon',         x: 1580, y: GROUND_Y - 56, minX: 1320, maxX: 1780 },
     { type: 'robot',        x: 2250, y: 320 - 52,      minX: 2185, maxX: 2370 },
     { type: 'goon',         x: 2460, y: GROUND_Y - 56, minX: 2060, maxX: 2640 },
-    // BETA New Enemies (+1 Clockwork Robot on high sky ledge, +1 Trench Goon on Ground 4)
-    { type: 'robot',        x: 3500, y: 215 - 52,      minX: 3445, maxX: 3640 },
-    { type: 'goon',         x: 3650, y: GROUND_Y - 56, minX: 3360, maxX: 3980 },
-    { type: 'bagelTrasher', x: 4910, y: GROUND_Y - 66, minX: 4850, maxX: 4990 }
+    { type: 'bagelTrasher', x: 3560, y: GROUND_Y - 66, minX: 3500, maxX: 3640 }
   ];
 
   const INITIAL_COINS = [
@@ -1737,14 +1688,9 @@
     { x: 1925, y: 308 },
     { x: 2255, y: 280 }, { x: 2325, y: 280 },
     { x: 2530, y: 200 }, { x: 2590, y: 200 },
-    // BETA Bonus Bagels (Moving platform arc + Spring rainbow arc + Step-down + Gap 4)
-    { x: 2830, y: 325 }, { x: 2950, y: 325 },
-    { x: 3310, y: 260 }, { x: 3375, y: 195 }, { x: 3545, y: 175 },
-    { x: 3795, y: 275 }, { x: 3865, y: 275 },
-    { x: 4120, y: 365 },
-    // Boss Arena Bagels
-    { x: 4515, y: 290 }, { x: 4575, y: 290 },
-    { x: 4865, y: 290 }, { x: 4925, y: 290 }
+    { x: 2775, y: 365 },
+    { x: 3165, y: 290 }, { x: 3225, y: 290 },
+    { x: 3515, y: 290 }, { x: 3575, y: 290 }
   ];
 
   // =========================================================================
@@ -1780,7 +1726,7 @@
   let screenTimerId = null;
 
   // Final Boss (Morty) arena state
-  const GOAL_BARRIER_X = 5165;
+  const GOAL_BARRIER_X = 3815;
   let mortyAlive = true;
   let needsStartRender = true;
   let bossIntroShown = false;
@@ -1935,17 +1881,6 @@
     fireworks = [];
     fireworkTimer = 0;
 
-    for (const p of PLATFORMS) {
-      if (p.type === 'moving') {
-        p.x = p.startX;
-        p.vx = p.startVx;
-        p.dx = 0;
-      }
-    }
-    for (const sp of SPRINGS) {
-      sp.bounce = 0;
-    }
-
     kel = {
       x: 110,
       y: GROUND_Y - 62,
@@ -1955,7 +1890,6 @@
       vy: 0,
       facing: 1,
       onGround: false,
-      standingPlatform: null,
       coyoteTimer: 0,
       lives: 3,
       invulnTimer: 0,
@@ -2237,8 +2171,8 @@
     const mins = Math.floor(runTime / 60);
     const secs = (runTime % 60).toFixed(1).padStart(4, '0');
 
-    // Calculate Victory Rank (S / A / B / C — tuned for extended Beta stage)
-    const speedPts = runTime <= 45 ? 15 : (runTime <= 60 ? 10 : (runTime <= 80 ? 5 : 0));
+    // Calculate Victory Rank (S / A / B / C)
+    const speedPts = runTime <= 35 ? 15 : (runTime <= 50 ? 10 : (runTime <= 70 ? 5 : 0));
     const rankScore =
       (bagelsGot / INITIAL_COINS.length) * 35 +
       (enemiesDefeated / INITIAL_ENEMIES.length) * 30 +
@@ -2304,9 +2238,7 @@
 
     if (gameState === 'playing') {
       runTime += dt;
-      updatePlatforms(dt);
       updateKel(dt);
-      updateSprings(dt);
       updateBagels(dt);
       updateLaser(dt);
       updateEnemies(dt);
@@ -2341,7 +2273,7 @@
 
     // Smooth camera follow (locks cleanly onto Morty's Boss Arena during the showdown!)
     const targetCam = (bossIntroShown && isMortyAlive())
-      ? 4240
+      ? 2890
       : Math.max(0, Math.min(LEVEL_W - W, kel.x - W * 0.36));
     cameraX += (targetCam - cameraX) * Math.min(1, dt * (bossIntroShown && isMortyAlive() ? 5.5 : 8.5));
 
@@ -2419,49 +2351,6 @@
     }
   }
 
-  function updatePlatforms(dt) {
-    for (const p of PLATFORMS) {
-      if (p.type !== 'moving') continue;
-      const prevX = p.x;
-      p.x += p.vx * dt;
-      if (p.x <= p.minX) {
-        p.x = p.minX;
-        p.vx = Math.abs(p.vx);
-      } else if (p.x >= p.maxX) {
-        p.x = p.maxX;
-        p.vx = -Math.abs(p.vx);
-      }
-      p.dx = p.x - prevX;
-      if (kel && kel.onGround && kel.standingPlatform === p) {
-        kel.x += p.dx;
-      }
-    }
-  }
-
-  function updateSprings(dt) {
-    for (const sp of SPRINGS) {
-      if (sp.bounce > 0) sp.bounce = Math.max(0, sp.bounce - dt * 4.5);
-      if (kel.hurtTimer > 0) continue;
-      const overlapX = kel.x + kel.w - 4 > sp.x && kel.x + 4 < sp.x + sp.w;
-      const kelBottom = kel.y + kel.h;
-      const overlapY = kelBottom >= sp.y - sp.h - 4 && kelBottom <= sp.y + 8;
-      if (overlapX && overlapY && kel.vy >= -40) {
-        kel.y = sp.y - sp.h - kel.h;
-        kel.vy = sp.power;
-        kel.onGround = false;
-        kel.standingPlatform = null;
-        kel.coyoteTimer = 0;
-        kel.scaleX = 0.68;
-        kel.scaleY = 1.42;
-        sp.bounce = 1.0;
-        sfx.spring();
-        triggerShake(5, 0.14);
-        spawnBurstParticles(sp.x + sp.w / 2, sp.y - sp.h, 10, 'bagel');
-        spawnFloatingText(sp.x + sp.w / 2, sp.y - sp.h - 24, 'BOING!', '#2ef2ff', 22, false);
-      }
-    }
-  }
-
   function updateKel(dt) {
     if (kel.invulnTimer > 0) kel.invulnTimer = Math.max(0, kel.invulnTimer - dt);
     if (kel.hurtTimer > 0) kel.hurtTimer = Math.max(0, kel.hurtTimer - dt);
@@ -2532,11 +2421,11 @@
 
     // Move X + clamp world (and keep Kel inside the locked Boss Arena during Vs. Morty!)
     kel.x += kel.vx * dt;
-    const minX = (bossIntroShown && isMortyAlive()) ? 4206 : 8;
+    const minX = (bossIntroShown && isMortyAlive()) ? 2856 : 8;
     kel.x = Math.max(minX, Math.min(LEVEL_W - kel.w - 8, kel.x));
 
     // Trigger dramatic "VS. MORTY!" Boss Intro & fast Hora circle-dance boss theme once landed past the last gap!
-    if (!bossIntroShown && kel.x >= 4210 && kel.onGround && isMortyAlive()) {
+    if (!bossIntroShown && kel.x >= 2860 && kel.onGround && isMortyAlive()) {
       bossIntroShown = true;
       bossBannerTimer = 1.65;
       bgm.setMode('boss');
@@ -2559,19 +2448,17 @@
     kel.y += kel.vy * dt;
     const wasOnGround = kel.onGround;
     kel.onGround = false;
-    kel.standingPlatform = null;
 
     for (const p of PLATFORMS) {
       const horizOverlap = kel.x + kel.w - 4 > p.x && kel.x + 4 < p.x + p.w;
       if (!horizOverlap) continue;
 
-      if (p.type === 'ledge' || p.type === 'moving') {
+      if (p.type === 'ledge') {
         // One-way pass-through from below
         if (kel.vy >= 0 && prevBottom <= p.y + 10 && kel.y + kel.h >= p.y) {
           kel.y = p.y - kel.h;
           kel.vy = 0;
           kel.onGround = true;
-          kel.standingPlatform = p;
         }
       } else {
         // Solid ground
@@ -2579,7 +2466,6 @@
           kel.y = p.y - kel.h;
           kel.vy = 0;
           kel.onGround = true;
-          kel.standingPlatform = p;
           // Save safe respawn point on solid ground away from edges
           if (kel.x > p.x + 26 && kel.x + kel.w < p.x + p.w - 26) {
             kel.safeX = kel.x;
@@ -2947,7 +2833,7 @@
       p.rot += p.vrot * dt;
 
       // Bounce along the boss arena floor toward Kel!
-      if (p.vy > 0 && p.y + p.r >= GROUND_Y && p.x >= 4205 && p.x <= LEVEL_W && p.bounces < 4) {
+      if (p.vy > 0 && p.y + p.r >= GROUND_Y && p.x >= 2855 && p.x <= LEVEL_W && p.bounces < 4) {
         p.y = GROUND_Y - p.r;
         p.vy = -(330 + Math.random() * 75);
         p.bounces++;
@@ -3262,7 +3148,6 @@
 
     drawSignposts();
     drawPlatforms();
-    drawSprings();
     drawGoalFlag();
     drawBossBarrier();
     drawCoins();
@@ -3516,26 +3401,6 @@
         ctx.moveTo(p.x, p.y + 22);
         ctx.lineTo(p.x + p.w, p.y + 22);
         ctx.stroke();
-      } else if (p.type === 'moving') {
-        // Cyan-and-yellow hovering deli platform
-        ctx.fillStyle = '#2ef2ff';
-        roundRect(p.x, p.y, p.w, p.h, 9);
-        ctx.fill();
-        ctx.fillStyle = '#fff9db';
-        roundRect(p.x + 5, p.y + 3, p.w - 10, 8, 4);
-        ctx.fill();
-        ctx.strokeStyle = '#111';
-        ctx.lineWidth = 3.5;
-        roundRect(p.x, p.y, p.w, p.h, 9);
-        ctx.stroke();
-
-        // Directional bumper dots on ends
-        ctx.fillStyle = '#ffe135';
-        ctx.beginPath();
-        ctx.arc(p.x + 14, p.y + p.h / 2 + 1, 4.5, 0, Math.PI * 2);
-        ctx.arc(p.x + p.w - 14, p.y + p.h / 2 + 1, 4.5, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
       } else {
         // Floating cartoon brick/deli ledge
         ctx.fillStyle = '#ff9f43';
@@ -3559,49 +3424,6 @@
           ctx.stroke();
         }
       }
-    }
-  }
-
-  function drawSprings() {
-    for (const sp of SPRINGS) {
-      if (sp.x + sp.w < cameraX - 60 || sp.x > cameraX + W + 60) continue;
-      ctx.save();
-      const cx = sp.x + sp.w / 2;
-      const stretch = 1 + Math.sin(sp.bounce * Math.PI * 2) * 0.35 * sp.bounce;
-      const topY = sp.y - sp.h * stretch;
-
-      // Base plate on ground
-      ctx.fillStyle = '#57606f';
-      ctx.strokeStyle = '#111';
-      ctx.lineWidth = 3.5;
-      roundRect(sp.x + 4, sp.y - 7, sp.w - 8, 7, 3);
-      ctx.fill();
-      ctx.stroke();
-
-      // Coiled cartoon spring zigzag
-      ctx.strokeStyle = '#111';
-      ctx.lineWidth = 4;
-      ctx.beginPath();
-      const midY = (topY + 10 + sp.y - 7) * 0.5;
-      ctx.moveTo(cx - 14, sp.y - 7);
-      ctx.lineTo(cx + 14, midY + 2);
-      ctx.lineTo(cx - 14, midY - 2);
-      ctx.lineTo(cx + 14, topY + 10);
-      ctx.stroke();
-
-      // Bouncy whipped cream-cheese schmear cushion!
-      ctx.fillStyle = '#fffdf5';
-      ctx.strokeStyle = '#111';
-      ctx.lineWidth = 3.5;
-      roundRect(sp.x, topY, sp.w, 13, 7);
-      ctx.fill();
-      ctx.stroke();
-
-      // Cyan bounce stripe accent
-      ctx.fillStyle = '#2ef2ff';
-      ctx.fillRect(sp.x + 8, topY + 3, sp.w - 16, 4);
-
-      ctx.restore();
     }
   }
 
