@@ -32,6 +32,12 @@ No build step or dependencies required — just open [`index.html`](index.html) 
 - Synthesized Web Audio API retro SFX and original Klezmer + boss-fight Hora chiptune music.
 - Multi-phase Morty boss showdown, collectible mini bagels, secret sky UFO bonus, flagpole height bonus, and comic-book S/A/B/C victory ranks.
 
+## Hosting & Updates
+
+- Hosted on **GitHub Pages** from the `main` branch root (`/`) with `.nojekyll` enabled (no build step required).
+- Pushing any commit to `main` automatically redeploys [https://mortyau.github.io/kels-bagel-blitz/](https://mortyau.github.io/kels-bagel-blitz/) within ~30 seconds.
+- `index.html` includes `<meta name="robots" content="noindex, nofollow">` so search engines do not index the page.
+
 ## License
 
 [MIT](LICENSE)
